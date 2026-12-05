@@ -1,0 +1,511 @@
+package com.revenuecat.purchases.utils
+
+import android.content.Context
+import android.net.Uri
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.revenuecat.purchases.ColorAlias
+import com.revenuecat.purchases.Offering
+import com.revenuecat.purchases.paywalls.PaywallAssetWarmer
+import com.revenuecat.purchases.paywalls.PaywallAssetWarming
+import com.revenuecat.purchases.paywalls.PaywallData
+import com.revenuecat.purchases.paywalls.components.CarouselComponent
+import com.revenuecat.purchases.paywalls.components.HeaderComponent
+import com.revenuecat.purchases.paywalls.components.IconComponent
+import com.revenuecat.purchases.paywalls.components.ImageComponent
+import com.revenuecat.purchases.paywalls.components.PartialImageComponent
+import com.revenuecat.purchases.paywalls.components.PartialStackComponent
+import com.revenuecat.purchases.paywalls.components.PartialVideoComponent
+import com.revenuecat.purchases.paywalls.components.StackComponent
+import com.revenuecat.purchases.paywalls.components.StickyFooterComponent
+import com.revenuecat.purchases.paywalls.components.TabsComponent
+import com.revenuecat.purchases.paywalls.components.TextComponent
+import com.revenuecat.purchases.paywalls.components.TimelineComponent
+import com.revenuecat.purchases.paywalls.components.VideoComponent
+import com.revenuecat.purchases.paywalls.components.WebViewComponent
+import com.revenuecat.purchases.paywalls.components.common.Background
+import com.revenuecat.purchases.paywalls.components.common.ComponentOverride
+import com.revenuecat.purchases.paywalls.components.common.ComponentsConfig
+import com.revenuecat.purchases.paywalls.components.common.LocaleId
+import com.revenuecat.purchases.paywalls.components.common.LocalizationKey
+import com.revenuecat.purchases.paywalls.components.common.PaywallComponentsConfig
+import com.revenuecat.purchases.paywalls.components.common.PaywallComponentsData
+import com.revenuecat.purchases.paywalls.components.properties.ColorInfo
+import com.revenuecat.purchases.paywalls.components.properties.ColorScheme
+import com.revenuecat.purchases.paywalls.components.properties.FitMode
+import com.revenuecat.purchases.paywalls.components.properties.ImageUrls
+import com.revenuecat.purchases.paywalls.components.properties.Size
+import com.revenuecat.purchases.paywalls.components.properties.SizeConstraint
+import com.revenuecat.purchases.paywalls.components.properties.ThemeImageUrls
+import com.revenuecat.purchases.paywalls.components.properties.ThemeVideoUrls
+import com.revenuecat.purchases.paywalls.components.properties.VerticalAlignment
+import com.revenuecat.purchases.paywalls.components.properties.VideoUrls
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.serialization.SerializationException
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.net.URL
+
+@RunWith(AndroidJUnit4::class)
+class OfferingImagePreDownloaderTest {
+
+    private val warmer = RecordingPaywallAssetWarmer()
+
+    private lateinit var preDownloader: OfferingImagePreDownloader
+
+    private val zeroDecimalPlaceCountries = listOf("PH", "KZ", "TW", "MX", "TH")
+
+    @Before
+    fun setUp() {
+        preDownloader = OfferingImagePreDownloader(paywallAssetWarming(warmer))
+    }
+
+    @Test
+    fun `if no paywall data or paywall components data, it does not download anything`() {
+        preDownloader.preDownloadOfferingImages(
+            mockk<Offering>().apply {
+                every { paywall } returns null
+                every { paywallComponents } returns null
+            }
+        )
+
+        assertThat(warmer.warmedImages).isEmpty()
+    }
+
+    @Test
+    fun `if disabled, it does not download anything`() {
+        val offering = mockk<Offering>()
+
+        OfferingImagePreDownloader(paywallAssetWarming(warmer = null)).preDownloadOfferingImages(offering)
+
+        verify(exactly = 0) { offering.paywall }
+        verify(exactly = 0) { offering.paywallComponents }
+    }
+
+    // region Paywalls V1
+
+    @Test
+    fun `downloads images from offering paywall data`() {
+        preDownloader.preDownloadOfferingImages(createOfferings())
+
+        assertThat(warmer.warmedImages).containsExactlyInAnyOrder(
+            Uri.parse("https://www.revenuecat.com/test_header.png"),
+            Uri.parse("https://www.revenuecat.com/test_background.png"),
+            Uri.parse("https://www.revenuecat.com/test_icon.png"),
+        )
+    }
+
+    @Test
+    fun `if no images, it does not download anything`() {
+        preDownloader.preDownloadOfferingImages(createOfferings(null, null, null))
+
+        assertThat(warmer.warmedImages).isEmpty()
+    }
+
+    // endregion Paywalls V1
+
+    // region Paywalls V2
+
+    @Test
+    fun `paywalls V2 - does not preboot the engine when the tree has no web_view`() {
+        preDownloader.preDownloadOfferingImages(createOfferingWithV2Paywall())
+
+        assertThat(warmer.prebootCount).isZero()
+    }
+
+    // Preboot has to happen on this path because it runs before offerings are delivered; the bundle loads
+    // themselves are the offerings-prewarm path's job.
+    @Test
+    fun `paywalls V2 - preboots the engine for a web_view without warming it`() {
+        preDownloader.preDownloadOfferingImages(offeringWithWebView())
+
+        assertThat(warmer.warmedImages).isEmpty()
+        assertThat(warmer.prebootCount).isEqualTo(1)
+        assertThat(warmer.warmedWebViewUrls).isEmpty()
+    }
+
+    private fun offeringWithWebView(): Offering = createOfferingWithV2Paywall(
+        paywallComponentsConfig = PaywallComponentsConfig(
+            stack = StackComponent(
+                components = listOf(
+                    WebViewComponent(
+                        url = "https://example.com/index.html",
+                        id = "component-1",
+                        protocolVersion = WebViewComponent.SUPPORTED_PROTOCOL_VERSION,
+                        size = Size(width = SizeConstraint.Fill(), height = SizeConstraint.Fill()),
+                    ),
+                ),
+            ),
+            background = Background.Color(ColorScheme(light = ColorInfo.Alias(ColorAlias("")))),
+        ),
+    )
+
+    @Test
+    fun `paywalls V2 - if no images, it does not download anything`() {
+        preDownloader.preDownloadOfferingImages(createOfferingWithV2Paywall())
+
+        assertThat(warmer.warmedImages).isEmpty()
+    }
+
+    @Test
+    fun `paywalls V2 - if the component tree fails to decode, it does not throw and downloads nothing`() {
+        val offering = mockk<Offering>().apply {
+            every { identifier } returns "broken"
+            every { paywall } returns null
+            every { paywallComponents } returns Offering.PaywallComponents(
+                uiConfig = mockk(),
+                componentsHash = "hash",
+            ) {
+                throw SerializationException("Malformed component tree")
+            }
+        }
+
+        // Pre-downloading is best-effort: a lazy-decode failure must be swallowed so it can't abort the
+        // offerings success/caching path that invokes this.
+        preDownloader.preDownloadOfferingImages(offering)
+
+        assertThat(warmer.warmedImages).isEmpty()
+    }
+
+    @Test
+    fun `paywalls V2 - if images, it downloads all of them`() {
+        val expectedImageDownloads = listOf(
+            "https://pawwalls.com/test_stack_light_low_res.webp",
+            "https://pawwalls.com/test_stack_dark_low_res.webp",
+            "https://pawwalls.com/icons/test_icon_1.webp",
+            "https://pawwalls.com/test_image_light_low_res.webp",
+            "https://pawwalls.com/test_image_dark_low_res.webp",
+            "https://pawwalls.com/test_image_override_light_low_res.webp",
+            "https://pawwalls.com/test_image_override_dark_low_res.webp",
+            "https://pawwalls.com/test_carousel_light_low_res.webp",
+            "https://pawwalls.com/test_carousel_dark_low_res.webp",
+            "https://pawwalls.com/test_carousel_page_low_res.webp",
+            "https://pawwalls.com/test_tabs_light_low_res.webp",
+            "https://pawwalls.com/test_video_fallback_low_res.webp",
+            "https://pawwalls.com/test_video_override_fallback_low_res.webp",
+            "https://pawwalls.com/test_background_light_low_res.webp",
+            "https://pawwalls.com/test_background_dark_low_res.webp",
+            "https://pawwalls.com/test_sticky_footer_low_res.webp",
+            "https://pawwalls.com/test_sticky_footer_override_light_low_res.webp",
+            "https://pawwalls.com/test_sticky_footer_override_dark_low_res.webp",
+            "https://pawwalls.com/test_sticky_footer_override_2_light_low_res.webp",
+            "https://pawwalls.com/test_sticky_footer_override_2_dark_low_res.webp",
+            "https://pawwalls.com/icons/test_icon_2.webp",
+            "https://pawwalls.com/test_header_low_res.webp",
+            "https://pawwalls.com/icons/test_icon_5.webp",
+            "https://pawwalls.com/icons/test_icon_3.webp",
+            "https://pawwalls.com/icons/test_icon_4.webp",
+        )
+
+        preDownloader.preDownloadOfferingImages(createOfferingWithV2Paywall(
+            paywallComponentsConfig = PaywallComponentsConfig(
+                stack = StackComponent(
+                    components = listOf(
+                        StackComponent(
+                            components = emptyList(),
+                            background = Background.Image(
+                                value = ThemeImageUrls(
+                                    light = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_stack_light_low_res.webp"),
+                                    dark = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_stack_dark_low_res.webp"),
+                                ),
+                            ),
+                        ),
+                        TextComponent(
+                            text = localizationKey,
+                            color = ColorScheme(light = ColorInfo.Alias(ColorAlias(""))),
+                        ),
+                        IconComponent(
+                            baseUrl = "https://pawwalls.com/icons",
+                            iconName = "test_icon",
+                            formats = IconComponent.Formats(
+                                webp = "test_icon_1.webp",
+                            ),
+                        ),
+                        ImageComponent(
+                            source = ThemeImageUrls(
+                                light = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_image_light_low_res.webp"),
+                                dark = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_image_dark_low_res.webp"),
+                            ),
+                            overrides = listOf(
+                                ComponentOverride(
+                                    conditions = emptyList(),
+                                    properties = PartialImageComponent(
+                                        source = ThemeImageUrls(
+                                            light = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_image_override_light_low_res.webp"),
+                                            dark = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_image_override_dark_low_res.webp"),
+                                        ),
+                                    ),
+                                ),
+                            ),
+                        ),
+                        CarouselComponent(
+                            pages = listOf(
+                                StackComponent(
+                                    components = listOf(
+                                        ImageComponent(
+                                            source = ThemeImageUrls(
+                                                light = createMockImageUrls(
+                                                    webpLowRes = "https://pawwalls.com/test_carousel_page_low_res.webp",
+                                                ),
+                                            ),
+                                        ),
+                                    ),
+                                ),
+                            ),
+                            pageAlignment = VerticalAlignment.TOP,
+                            background = Background.Image(
+                                value = ThemeImageUrls(
+                                    light = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_carousel_light_low_res.webp"),
+                                    dark = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_carousel_dark_low_res.webp"),
+                                ),
+                            ),
+                        ),
+                        VideoComponent(
+                            source = createMockVideoUrls(),
+                            fallbackSource = ThemeImageUrls(
+                                light = createMockImageUrls(
+                                    webpLowRes = "https://pawwalls.com/test_video_fallback_low_res.webp",
+                                ),
+                            ),
+                            visible = null,
+                            showControls = false,
+                            autoplay = true,
+                            loop = true,
+                            muteAudio = true,
+                            size = Size(width = SizeConstraint.Fill(), height = SizeConstraint.Fit()),
+                            fitMode = FitMode.FILL,
+                            maskShape = null,
+                            colorOverlay = null,
+                            padding = null,
+                            margin = null,
+                            border = null,
+                            shadow = null,
+                            overrides = listOf(
+                                ComponentOverride(
+                                    conditions = emptyList(),
+                                    properties = PartialVideoComponent(
+                                        fallbackSource = ThemeImageUrls(
+                                            light = createMockImageUrls(
+                                                webpLowRes = "https://pawwalls.com/test_video_override_fallback_low_res.webp",
+                                            ),
+                                        ),
+                                    ),
+                                ),
+                            ),
+                        ),
+                        TabsComponent(
+                            control = TabsComponent.TabControl.Toggle(stack = StackComponent(components = emptyList())),
+                            tabs = emptyList(),
+                            background = Background.Image(
+                                value = ThemeImageUrls(
+                                    light = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_tabs_light_low_res.webp"),
+                                ),
+                            ),
+                        ),
+                        TimelineComponent(
+                            itemSpacing = 0,
+                            textSpacing = 0,
+                            columnGutter = 0,
+                            iconAlignment = TimelineComponent.IconAlignment.Title,
+                            items = listOf(
+                                TimelineComponent.Item(
+                                    title = TextComponent(
+                                        text = localizationKey,
+                                        color = ColorScheme(light = ColorInfo.Alias(ColorAlias(""))),
+                                    ),
+                                    icon = IconComponent(
+                                        baseUrl = "https://pawwalls.com/icons",
+                                        iconName = "test_icon",
+                                        formats = IconComponent.Formats(
+                                            webp = "test_icon_3.webp",
+                                        ),
+                                    ),
+                                ),
+                                TimelineComponent.Item(
+                                    title = TextComponent(
+                                        text = localizationKey,
+                                        color = ColorScheme(light = ColorInfo.Alias(ColorAlias(""))),
+                                    ),
+                                    icon = IconComponent(
+                                        baseUrl = "https://pawwalls.com/icons",
+                                        iconName = "test_icon",
+                                        formats = IconComponent.Formats(
+                                            webp = "test_icon_4.webp",
+                                        ),
+                                    ),
+                                )
+                            ),
+                        )
+                    )
+                ),
+                background = Background.Image(
+                    value = ThemeImageUrls(
+                        light = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_background_light_low_res.webp"),
+                        dark = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_background_dark_low_res.webp"),
+                    ),
+                ),
+                stickyFooter = StickyFooterComponent(
+                    stack = StackComponent(
+                        components = listOf(
+                            TextComponent(
+                                text = localizationKey,
+                                color = ColorScheme(light = ColorInfo.Alias(ColorAlias("")))
+                            ),
+                            IconComponent(
+                                baseUrl = "https://pawwalls.com/icons",
+                                iconName = "test_icon",
+                                formats = IconComponent.Formats(
+                                    webp = "test_icon_2.webp",
+                                ),
+                            ),
+                        ),
+                        background = Background.Image(
+                            value = ThemeImageUrls(
+                                light = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_sticky_footer_low_res.webp"),
+                                dark = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_sticky_footer_low_res.webp"),
+                            ),
+                        ),
+                        overrides = listOf(
+                            ComponentOverride(
+                                conditions = emptyList(),
+                                properties = PartialStackComponent(
+                                    background = Background.Image(
+                                        value = ThemeImageUrls(
+                                            light = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_sticky_footer_override_light_low_res.webp"),
+                                            dark = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_sticky_footer_override_dark_low_res.webp"),
+                                        ),
+                                    ),
+                                ),
+                            ),
+                            ComponentOverride(
+                                conditions = emptyList(),
+                                properties = PartialStackComponent(
+                                    background = Background.Image(
+                                        value = ThemeImageUrls(
+                                            light = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_sticky_footer_override_2_light_low_res.webp"),
+                                            dark = createMockImageUrls(webpLowRes = "https://pawwalls.com/test_sticky_footer_override_2_dark_low_res.webp"),
+                                        ),
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+                header = HeaderComponent(
+                    stack = StackComponent(
+                        components = listOf(
+                            IconComponent(
+                                baseUrl = "https://pawwalls.com/icons",
+                                iconName = "test_icon",
+                                formats = IconComponent.Formats(
+                                    webp = "test_icon_5.webp",
+                                ),
+                            ),
+                        ),
+                        background = Background.Image(
+                            value = ThemeImageUrls(
+                                light = createMockImageUrls(
+                                    webpLowRes = "https://pawwalls.com/test_header_low_res.webp",
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        ))
+
+        assertThat(warmer.warmedImages)
+            .containsExactlyInAnyOrderElementsOf(expectedImageDownloads.map { Uri.parse(it) })
+    }
+
+
+    // endregion Paywalls V2
+
+    private fun createOfferings(
+        header: String? = "test_header.png",
+        background: String? = "test_background.png",
+        icon: String? = "test_icon.png",
+    ): Offering {
+        return mockk<Offering>().apply {
+            every { paywall } returns PaywallData(
+                templateName = "mock-template",
+                config = mockk<PaywallData.Configuration>().apply {
+                    every { images } returns PaywallData.Configuration.Images(
+                        header = header,
+                        background = background,
+                        icon = icon,
+                    )
+                },
+                assetBaseURL = URL("https://www.revenuecat.com/"),
+                revision = 0,
+                localization = mockk(),
+                zeroDecimalPlaceCountries = zeroDecimalPlaceCountries,
+            )
+            every { paywallComponents } returns null
+        }
+    }
+
+
+    private val localizationKey = LocalizationKey("hello-world")
+
+    private fun createOfferingWithV2Paywall(
+        paywallComponentsConfig: PaywallComponentsConfig = PaywallComponentsConfig(
+            stack = StackComponent(
+                components = listOf(
+                    TextComponent(
+                        text = localizationKey,
+                        color = ColorScheme(light = ColorInfo.Alias(ColorAlias("")))
+                    )
+                )
+            ),
+            background = Background.Color(ColorScheme(light = ColorInfo.Alias(ColorAlias("")))),
+            stickyFooter = null,
+        ),
+    ): Offering {
+        return mockk<Offering>().apply {
+            every { paywall } returns null
+            every { paywallComponents } returns Offering.PaywallComponents(
+                uiConfig = mockk(),
+                data = PaywallComponentsData(
+                    id = "paywall_id",
+                    templateName = "template",
+                    assetBaseURL = URL("https://assets.pawwalls.com"),
+                    componentsConfig = ComponentsConfig(
+                        base = paywallComponentsConfig,
+                    ),
+                    componentsLocalizations = mapOf(),
+                    defaultLocaleIdentifier = LocaleId("en_US"),
+                )
+            )
+        }
+    }
+
+    private fun createMockImageUrls(
+        original: String = "https://www.revenuecat.com/test_image.png",
+        webp: String = "https://www.revenuecat.com/test_image.webp",
+        webpLowRes: String = "https://www.revenuecat.com/test_image_low_res.webp",
+    ): ImageUrls {
+        return ImageUrls(
+            original = URL(original),
+            webp = URL(webp),
+            webpLowRes = URL(webpLowRes),
+            width = 200u,
+            height = 200u,
+        )
+    }
+
+    private fun createMockVideoUrls(): ThemeVideoUrls {
+        return ThemeVideoUrls(
+            light = VideoUrls(
+                width = 200u,
+                height = 200u,
+                url = URL("https://www.revenuecat.com/test_video.mp4"),
+                urlLowRes = URL("https://www.revenuecat.com/test_video_low_res.mp4"),
+            ),
+            dark = null,
+        )
+    }
+}

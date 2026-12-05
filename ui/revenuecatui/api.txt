@@ -1,0 +1,789 @@
+// Signature format: 4.0
+package com.revenuecat.purchases.ui.revenuecatui {
+
+  public abstract class CustomVariableValue implements android.os.Parcelable {
+    method @InaccessibleFromKotlin public final String getStringValue();
+    property public final String stringValue;
+  }
+
+  @kotlinx.parcelize.Parcelize public static final class CustomVariableValue.Boolean extends com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue implements android.os.Parcelable {
+    ctor public CustomVariableValue.Boolean(boolean value);
+    method @InaccessibleFromKotlin public boolean getValue();
+    property public boolean value;
+  }
+
+  @kotlinx.parcelize.Parcelize public static final class CustomVariableValue.Number extends com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue implements android.os.Parcelable {
+    ctor public CustomVariableValue.Number(double value);
+    ctor public CustomVariableValue.Number(float value);
+    ctor public CustomVariableValue.Number(int value);
+    ctor public CustomVariableValue.Number(long value);
+    method @InaccessibleFromKotlin public double getValue();
+    property public double value;
+  }
+
+  @kotlinx.parcelize.Parcelize public static final class CustomVariableValue.String extends com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue implements android.os.Parcelable {
+    ctor public CustomVariableValue.String(String value);
+    method @InaccessibleFromKotlin public String getValue();
+    property public String value;
+  }
+
+  @kotlin.RequiresOptIn(level=kotlin.RequiresOptIn.Level.ERROR) @kotlin.annotation.Retention(kotlin.annotation.AnnotationRetention.BINARY) @kotlin.annotation.Target(allowedTargets={kotlin.annotation.AnnotationTarget.CLASS, kotlin.annotation.AnnotationTarget.FUNCTION, kotlin.annotation.AnnotationTarget.PROPERTY}) public @interface ExperimentalPreviewRevenueCatUIPurchasesAPI {
+  }
+
+  @kotlin.RequiresOptIn(level=kotlin.RequiresOptIn.Level.ERROR, message="The Checkpoints API is available by invitation only and may change without a deprecation cycle. Reach out to RevenueCat to get access.") @kotlin.annotation.Retention(kotlin.annotation.AnnotationRetention.BINARY) @kotlin.annotation.Target(allowedTargets={kotlin.annotation.AnnotationTarget.CLASS, kotlin.annotation.AnnotationTarget.FUNCTION, kotlin.annotation.AnnotationTarget.PROPERTY}) public @interface InviteOnlyCheckpointsAPI {
+  }
+
+  public final class PaywallDialogKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void PaywallDialog(com.revenuecat.purchases.ui.revenuecatui.PaywallDialogOptions paywallDialogOptions);
+  }
+
+  @androidx.compose.runtime.Immutable @dev.drewhamilton.poko.Poko public final class PaywallDialogOptions {
+    ctor public PaywallDialogOptions(com.revenuecat.purchases.ui.revenuecatui.PaywallDialogOptions.Builder builder);
+    method @InaccessibleFromKotlin public java.util.Map<java.lang.String,com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> getCustomVariables();
+    method @InaccessibleFromKotlin public kotlin.jvm.functions.Function0<kotlin.Unit>? getDismissRequest();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? getFontProvider();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.PaywallListener? getListener();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.Offering? getOffering();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic? getPurchaseLogic();
+    method @InaccessibleFromKotlin public kotlin.jvm.functions.Function1<com.revenuecat.purchases.CustomerInfo,java.lang.Boolean>? getShouldDisplayBlock();
+    method @InaccessibleFromKotlin public boolean getShouldDisplayDismissButton();
+    property public java.util.Map<java.lang.String,com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> customVariables;
+    property public kotlin.jvm.functions.Function0<kotlin.Unit>? dismissRequest;
+    property public com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener;
+    property public com.revenuecat.purchases.Offering? offering;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic? purchaseLogic;
+    property public kotlin.jvm.functions.Function1<com.revenuecat.purchases.CustomerInfo,java.lang.Boolean>? shouldDisplayBlock;
+    property public boolean shouldDisplayDismissButton;
+  }
+
+  public static final class PaywallDialogOptions.Builder {
+    ctor public PaywallDialogOptions.Builder();
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallDialogOptions build();
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallDialogOptions.Builder setCustomPurchaseLogic(com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic? purchaseLogic);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallDialogOptions.Builder setCustomVariables(java.util.Map<java.lang.String,? extends com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> variables);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallDialogOptions.Builder setDismissRequest(kotlin.jvm.functions.Function0<kotlin.Unit> dismissRequest);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallDialogOptions.Builder setFontProvider(com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallDialogOptions.Builder setListener(com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallDialogOptions.Builder setOffering(com.revenuecat.purchases.Offering? offering);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallDialogOptions.Builder setRequiredEntitlementIdentifier(String? requiredEntitlementIdentifier);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallDialogOptions.Builder setShouldDisplayBlock(kotlin.jvm.functions.Function1<? super com.revenuecat.purchases.CustomerInfo,java.lang.Boolean>? shouldDisplayBlock);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallDialogOptions.Builder setShouldDisplayDismissButton(boolean shouldDisplayDismissButton);
+  }
+
+  public final class PaywallFooterKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void OriginalTemplatePaywallFooter(com.revenuecat.purchases.ui.revenuecatui.PaywallOptions options, optional boolean condensed, optional kotlin.jvm.functions.Function1<androidx.compose.foundation.layout.PaddingValues,kotlin.Unit>? mainContent);
+    method @KotlinOnly @Deprecated @androidx.compose.runtime.Composable public static void PaywallFooter(com.revenuecat.purchases.ui.revenuecatui.PaywallOptions options, optional boolean condensed, optional kotlin.jvm.functions.Function1<androidx.compose.foundation.layout.PaddingValues,kotlin.Unit>? mainContent);
+  }
+
+  public final class PaywallInteractionEvent {
+    method public <T> T? getProperty(com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<T> key);
+    method @InaccessibleFromKotlin public java.util.Map<java.lang.String,java.lang.Object> getRawProperties();
+    property public java.util.Map<java.lang.String,java.lang.Object> rawProperties;
+  }
+
+  public static final class PaywallInteractionEvent.ComponentTypes {
+    property public static String BUTTON;
+    property public static String CAROUSEL;
+    property public static String PACKAGE;
+    property public static String PACKAGE_SELECTION_SHEET;
+    property public static String PURCHASE_BUTTON;
+    property public static String SWITCH;
+    property public static String TAB;
+    property public static String TEXT;
+    field public static final String BUTTON = "button";
+    field public static final String CAROUSEL = "carousel";
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.ComponentTypes INSTANCE;
+    field public static final String PACKAGE = "package";
+    field public static final String PACKAGE_SELECTION_SHEET = "package_selection_sheet";
+    field public static final String PURCHASE_BUTTON = "purchase_button";
+    field public static final String SWITCH = "switch";
+    field public static final String TAB = "tab";
+    field public static final String TEXT = "text";
+  }
+
+  public static final class PaywallInteractionEvent.Key<T> {
+    method @InaccessibleFromKotlin public String getName();
+    property public String name;
+  }
+
+  public static final class PaywallInteractionEvent.Keys {
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> COMPONENT_NAME;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> COMPONENT_TYPE;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> COMPONENT_URL;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> COMPONENT_VALUE;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> CURRENT_PACKAGE_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> CURRENT_PRODUCT_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.Boolean> DARK_MODE;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.Integer> DEFAULT_INDEX;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> DEFAULT_PACKAGE_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> DEFAULT_PRODUCT_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> DESTINATION_CONTEXT_NAME;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.Integer> DESTINATION_INDEX;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> DESTINATION_PACKAGE_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> DESTINATION_PRODUCT_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> DISPLAY_MODE;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> LOCALE;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> OFFERING_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> ORIGIN_CONTEXT_NAME;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.Integer> ORIGIN_INDEX;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> ORIGIN_PACKAGE_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> ORIGIN_PRODUCT_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> PAYWALL_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.Integer> PAYWALL_REVISION;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> RESULTING_PACKAGE_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> RESULTING_PRODUCT_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> SESSION_ID;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.Long> TIMESTAMP;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> COMPONENT_NAME;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> COMPONENT_TYPE;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> COMPONENT_URL;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> COMPONENT_VALUE;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> CURRENT_PACKAGE_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> CURRENT_PRODUCT_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.Boolean> DARK_MODE;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.Integer> DEFAULT_INDEX;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> DEFAULT_PACKAGE_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> DEFAULT_PRODUCT_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> DESTINATION_CONTEXT_NAME;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.Integer> DESTINATION_INDEX;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> DESTINATION_PACKAGE_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> DESTINATION_PRODUCT_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> DISPLAY_MODE;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Keys INSTANCE;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> LOCALE;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> OFFERING_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> ORIGIN_CONTEXT_NAME;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.Integer> ORIGIN_INDEX;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> ORIGIN_PACKAGE_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> ORIGIN_PRODUCT_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> PAYWALL_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.Integer> PAYWALL_REVISION;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> RESULTING_PACKAGE_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> RESULTING_PRODUCT_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.String> SESSION_ID;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent.Key<java.lang.Long> TIMESTAMP;
+  }
+
+  public final class PaywallKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void Paywall(com.revenuecat.purchases.ui.revenuecatui.PaywallOptions options);
+  }
+
+  public interface PaywallListener {
+    method public default void onInteraction(com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent event);
+    method public default void onPurchaseCancelled();
+    method public default void onPurchaseCompleted(com.revenuecat.purchases.CustomerInfo customerInfo, com.revenuecat.purchases.models.StoreTransaction storeTransaction);
+    method public default void onPurchaseError(com.revenuecat.purchases.PurchasesError error);
+    method public default void onPurchasePackageInitiated(com.revenuecat.purchases.Package rcPackage, com.revenuecat.purchases.ui.revenuecatui.utils.Resumable resume);
+    method public default void onPurchaseStarted(com.revenuecat.purchases.Package rcPackage);
+    method public default void onRestoreCompleted(com.revenuecat.purchases.CustomerInfo customerInfo);
+    method public default void onRestoreError(com.revenuecat.purchases.PurchasesError error);
+    method public default void onRestoreInitiated(com.revenuecat.purchases.ui.revenuecatui.utils.Resumable resume);
+    method public default void onRestoreStarted();
+    method public default void onUrlOpened(String url);
+    method public default void onWebCheckoutOpened();
+  }
+
+  @androidx.compose.runtime.Immutable @dev.drewhamilton.poko.Poko public final class PaywallOptions {
+    ctor public PaywallOptions(com.revenuecat.purchases.ui.revenuecatui.PaywallOptions.Builder builder);
+    method @InaccessibleFromKotlin public java.util.Map<java.lang.String,com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> getCustomVariables();
+    method @InaccessibleFromKotlin public kotlin.jvm.functions.Function0<kotlin.Unit> getDismissRequest();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? getFontProvider();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.PaywallListener? getListener();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic? getPurchaseLogic();
+    property public java.util.Map<java.lang.String,com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> customVariables;
+    property public kotlin.jvm.functions.Function0<kotlin.Unit> dismissRequest;
+    property public com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener;
+    property public com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic? purchaseLogic;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PaywallOptions.Companion Companion;
+  }
+
+  public static final class PaywallOptions.Builder {
+    ctor public PaywallOptions.Builder(kotlin.jvm.functions.Function0<kotlin.Unit> dismissRequest);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallOptions build();
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallOptions.Builder setCustomVariables(java.util.Map<java.lang.String,? extends com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> variables);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallOptions.Builder setFontProvider(com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallOptions.Builder setListener(com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallOptions.Builder setOffering(com.revenuecat.purchases.Offering? offering);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallOptions.Builder setPurchaseLogic(com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic? purchaseLogic);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallOptions.Builder setShouldDisplayDismissButton(boolean shouldDisplayDismissButton);
+  }
+
+  public static final class PaywallOptions.Companion {
+  }
+
+  public interface PaywallPurchaseLogic {
+    method public suspend Object? performPurchase(android.app.Activity activity, com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogicParams params, kotlin.coroutines.Continuation<? super com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult>);
+    method public suspend Object? performRestore(com.revenuecat.purchases.CustomerInfo customerInfo, kotlin.coroutines.Continuation<? super com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult>);
+  }
+
+  @dev.drewhamilton.poko.Poko public final class PaywallPurchaseLogicParams {
+    method @InaccessibleFromKotlin public String? getOldProductId();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.Package getRcPackage();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ReplacementMode? getReplacementMode();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.models.SubscriptionOption? getSubscriptionOption();
+    property public String? oldProductId;
+    property public com.revenuecat.purchases.Package rcPackage;
+    property public com.revenuecat.purchases.ReplacementMode? replacementMode;
+    property public com.revenuecat.purchases.models.SubscriptionOption? subscriptionOption;
+  }
+
+  public static final class PaywallPurchaseLogicParams.Builder {
+    ctor public PaywallPurchaseLogicParams.Builder(com.revenuecat.purchases.Package rcPackage);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogicParams build();
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogicParams.Builder oldProductId(String oldProductId);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogicParams.Builder replacementMode(com.revenuecat.purchases.ReplacementMode? replacementMode);
+    method public com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogicParams.Builder subscriptionOption(com.revenuecat.purchases.models.SubscriptionOption? subscriptionOption);
+  }
+
+  public abstract class PaywallPurchaseLogicWithCallback implements com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic {
+    ctor public PaywallPurchaseLogicWithCallback();
+    method public final suspend Object? performPurchase(android.app.Activity activity, com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogicParams params, kotlin.coroutines.Continuation<? super com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult>);
+    method public abstract void performPurchaseWithCompletion(android.app.Activity activity, com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogicParams params, kotlin.jvm.functions.Function1<? super com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult,kotlin.Unit> completion);
+    method public final suspend Object? performRestore(com.revenuecat.purchases.CustomerInfo customerInfo, kotlin.coroutines.Continuation<? super com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult>);
+    method public abstract void performRestoreWithCompletion(com.revenuecat.purchases.CustomerInfo customerInfo, kotlin.jvm.functions.Function1<? super com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult,kotlin.Unit> completion);
+  }
+
+  @Deprecated public interface PurchaseLogic extends com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic {
+    method @Deprecated public suspend Object? performPurchase(android.app.Activity activity, com.revenuecat.purchases.Package rcPackage, kotlin.coroutines.Continuation<? super com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult>);
+    method @Deprecated public default suspend Object? performPurchase(android.app.Activity activity, com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogicParams params, kotlin.coroutines.Continuation<? super com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult>);
+  }
+
+  public sealed exhaustive interface PurchaseLogicResult {
+  }
+
+  public static final class PurchaseLogicResult.Cancellation implements com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult {
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult.Cancellation INSTANCE;
+  }
+
+  @dev.drewhamilton.poko.Poko public static final class PurchaseLogicResult.Error implements com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult {
+    ctor public PurchaseLogicResult.Error();
+    ctor public PurchaseLogicResult.Error(optional com.revenuecat.purchases.PurchasesError? errorDetails);
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.PurchasesError? getErrorDetails();
+    property public com.revenuecat.purchases.PurchasesError? errorDetails;
+  }
+
+  public static final class PurchaseLogicResult.Success implements com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult {
+    field public static final com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult.Success INSTANCE;
+  }
+
+  @Deprecated public abstract class PurchaseLogicWithCallback implements com.revenuecat.purchases.ui.revenuecatui.PurchaseLogic {
+    ctor @Deprecated public PurchaseLogicWithCallback();
+    method @Deprecated public final suspend Object? performPurchase(android.app.Activity activity, com.revenuecat.purchases.Package rcPackage, kotlin.coroutines.Continuation<? super com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult>);
+    method @Deprecated public abstract void performPurchaseWithCompletion(android.app.Activity activity, com.revenuecat.purchases.Package rcPackage, kotlin.jvm.functions.Function1<? super com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult,kotlin.Unit> completion);
+    method @Deprecated public final suspend Object? performRestore(com.revenuecat.purchases.CustomerInfo customerInfo, kotlin.coroutines.Continuation<? super com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult>);
+    method @Deprecated public abstract void performRestoreWithCompletion(com.revenuecat.purchases.CustomerInfo customerInfo, kotlin.jvm.functions.Function1<? super com.revenuecat.purchases.ui.revenuecatui.PurchaseLogicResult,kotlin.Unit> completion);
+  }
+
+  public final class PurchasesPaywallPreviewExtensionsKt {
+    method @MainThread public static boolean presentPaywall(com.revenuecat.purchases.Purchases, android.content.Intent intent, android.app.Activity activity);
+  }
+
+}
+
+package com.revenuecat.purchases.ui.revenuecatui.activity {
+
+  public final class PaywallActivityLaunchIfNeededOptions {
+  }
+
+  public static final class PaywallActivityLaunchIfNeededOptions.Builder {
+    ctor public PaywallActivityLaunchIfNeededOptions.Builder();
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchIfNeededOptions build();
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchIfNeededOptions.Builder setCustomVariables(java.util.Map<java.lang.String,? extends com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> customVariables);
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchIfNeededOptions.Builder setEdgeToEdge(boolean edgeToEdge);
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchIfNeededOptions.Builder setFontProvider(com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider);
+    method @com.revenuecat.purchases.ui.revenuecatui.ExperimentalPreviewRevenueCatUIPurchasesAPI public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchIfNeededOptions.Builder setListener(com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener);
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchIfNeededOptions.Builder setOffering(com.revenuecat.purchases.Offering? offering);
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchIfNeededOptions.Builder setPaywallDisplayCallback(com.revenuecat.purchases.ui.revenuecatui.activity.PaywallDisplayCallback? paywallDisplayCallback);
+    method @com.revenuecat.purchases.ui.revenuecatui.ExperimentalPreviewRevenueCatUIPurchasesAPI public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchIfNeededOptions.Builder setPurchaseLogic(com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic? purchaseLogic);
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchIfNeededOptions.Builder setRequiredEntitlementIdentifier(String requiredEntitlementIdentifier);
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchIfNeededOptions.Builder setShouldDisplayBlock(kotlin.jvm.functions.Function1<? super com.revenuecat.purchases.CustomerInfo,java.lang.Boolean> shouldDisplayBlock);
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchIfNeededOptions.Builder setShouldDisplayDismissButton(boolean shouldDisplayDismissButton);
+  }
+
+  public final class PaywallActivityLaunchOptions {
+  }
+
+  public static final class PaywallActivityLaunchOptions.Builder {
+    ctor public PaywallActivityLaunchOptions.Builder();
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchOptions build();
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchOptions.Builder setCustomVariables(java.util.Map<java.lang.String,? extends com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> customVariables);
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchOptions.Builder setEdgeToEdge(boolean edgeToEdge);
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchOptions.Builder setFontProvider(com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider);
+    method @com.revenuecat.purchases.ui.revenuecatui.ExperimentalPreviewRevenueCatUIPurchasesAPI public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchOptions.Builder setListener(com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener);
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchOptions.Builder setOffering(com.revenuecat.purchases.Offering? offering);
+    method @com.revenuecat.purchases.ui.revenuecatui.ExperimentalPreviewRevenueCatUIPurchasesAPI public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchOptions.Builder setPurchaseLogic(com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic? purchaseLogic);
+    method public com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchOptions.Builder setShouldDisplayDismissButton(boolean shouldDisplayDismissButton);
+  }
+
+  public final class PaywallActivityLauncher {
+    ctor public PaywallActivityLauncher(androidx.activity.result.ActivityResultCaller resultCaller, com.revenuecat.purchases.ui.revenuecatui.activity.PaywallResultHandler resultHandler);
+    method public void launch();
+    method public void launch(optional com.revenuecat.purchases.Offering? offering);
+    method public void launch(optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider);
+    method public void launch(optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider, optional boolean shouldDisplayDismissButton);
+    method public void launch(optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider, optional boolean shouldDisplayDismissButton, optional boolean edgeToEdge);
+    method public void launch(optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider, optional boolean shouldDisplayDismissButton, optional boolean edgeToEdge, optional java.util.Map<java.lang.String,? extends com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> customVariables);
+    method @KotlinOnly @Deprecated @kotlin.jvm.JvmSynthetic public void launch(String offeringIdentifier, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider, optional boolean shouldDisplayDismissButton, optional boolean edgeToEdge);
+    method public void launchIfNeeded(optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider, optional boolean shouldDisplayDismissButton, optional boolean edgeToEdge, kotlin.jvm.functions.Function1<? super com.revenuecat.purchases.CustomerInfo,java.lang.Boolean> shouldDisplayBlock);
+    method public void launchIfNeeded(optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider, optional boolean shouldDisplayDismissButton, kotlin.jvm.functions.Function1<? super com.revenuecat.purchases.CustomerInfo,java.lang.Boolean> shouldDisplayBlock);
+    method public void launchIfNeeded(optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider, kotlin.jvm.functions.Function1<? super com.revenuecat.purchases.CustomerInfo,java.lang.Boolean> shouldDisplayBlock);
+    method public void launchIfNeeded(optional com.revenuecat.purchases.Offering? offering, kotlin.jvm.functions.Function1<? super com.revenuecat.purchases.CustomerInfo,java.lang.Boolean> shouldDisplayBlock);
+    method public void launchIfNeeded(String requiredEntitlementIdentifier);
+    method public void launchIfNeeded(String requiredEntitlementIdentifier, optional com.revenuecat.purchases.Offering? offering);
+    method public void launchIfNeeded(String requiredEntitlementIdentifier, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider);
+    method public void launchIfNeeded(String requiredEntitlementIdentifier, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider, optional boolean shouldDisplayDismissButton);
+    method public void launchIfNeeded(String requiredEntitlementIdentifier, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider, optional boolean shouldDisplayDismissButton, optional boolean edgeToEdge);
+    method public void launchIfNeeded(String requiredEntitlementIdentifier, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider, optional boolean shouldDisplayDismissButton, optional boolean edgeToEdge, optional com.revenuecat.purchases.ui.revenuecatui.activity.PaywallDisplayCallback? paywallDisplayCallback);
+    method @KotlinOnly @Deprecated @kotlin.jvm.JvmSynthetic public void launchIfNeeded(String requiredEntitlementIdentifier, String offeringIdentifier, optional com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider? fontProvider, optional boolean shouldDisplayDismissButton, optional boolean edgeToEdge, optional com.revenuecat.purchases.ui.revenuecatui.activity.PaywallDisplayCallback? paywallDisplayCallback);
+    method public void launchIfNeeded(kotlin.jvm.functions.Function1<? super com.revenuecat.purchases.CustomerInfo,java.lang.Boolean> shouldDisplayBlock);
+    method public void launchIfNeededWithOptions(com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchIfNeededOptions options);
+    method public void launchWithOptions(com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivityLaunchOptions options);
+  }
+
+  public interface PaywallDisplayCallback {
+    method public void onPaywallDisplayResult(boolean wasDisplayed);
+  }
+
+  public abstract sealed exhaustive class PaywallResult implements android.os.Parcelable {
+  }
+
+  @kotlinx.parcelize.Parcelize public static final class PaywallResult.Cancelled extends com.revenuecat.purchases.ui.revenuecatui.activity.PaywallResult implements android.os.Parcelable {
+    field public static final com.revenuecat.purchases.ui.revenuecatui.activity.PaywallResult.Cancelled INSTANCE;
+  }
+
+  @dev.drewhamilton.poko.Poko @kotlinx.parcelize.Parcelize public static final class PaywallResult.Error extends com.revenuecat.purchases.ui.revenuecatui.activity.PaywallResult implements android.os.Parcelable {
+    ctor public PaywallResult.Error(com.revenuecat.purchases.PurchasesError error);
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.PurchasesError getError();
+    property public com.revenuecat.purchases.PurchasesError error;
+  }
+
+  @dev.drewhamilton.poko.Poko @kotlinx.parcelize.Parcelize public static final class PaywallResult.Purchased extends com.revenuecat.purchases.ui.revenuecatui.activity.PaywallResult implements android.os.Parcelable {
+    ctor public PaywallResult.Purchased(com.revenuecat.purchases.CustomerInfo customerInfo);
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.CustomerInfo getCustomerInfo();
+    property public com.revenuecat.purchases.CustomerInfo customerInfo;
+  }
+
+  @dev.drewhamilton.poko.Poko @kotlinx.parcelize.Parcelize public static final class PaywallResult.Restored extends com.revenuecat.purchases.ui.revenuecatui.activity.PaywallResult implements android.os.Parcelable {
+    ctor public PaywallResult.Restored(com.revenuecat.purchases.CustomerInfo customerInfo);
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.CustomerInfo getCustomerInfo();
+    property public com.revenuecat.purchases.CustomerInfo customerInfo;
+  }
+
+  public interface PaywallResultHandler extends androidx.activity.result.ActivityResultCallback<com.revenuecat.purchases.ui.revenuecatui.activity.PaywallResult> {
+  }
+
+}
+
+package com.revenuecat.purchases.ui.revenuecatui.checkpoints {
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public final class CheckpointFailureKind {
+    field public static final com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointFailureKind.Companion Companion;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointFailureKind FLOW_ACTION_FAILED;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointFailureKind FLOW_COULD_NOT_BE_SHOWN;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointFailureKind FLOW_RESULT_SYNC_FAILED;
+  }
+
+  public static final class CheckpointFailureKind.Companion {
+    property public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointFailureKind FLOW_ACTION_FAILED;
+    property public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointFailureKind FLOW_COULD_NOT_BE_SHOWN;
+    property public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointFailureKind FLOW_RESULT_SYNC_FAILED;
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public final class CheckpointParams {
+    method @InaccessibleFromKotlin public java.util.Map<java.lang.String,com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> getCustomVariables();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorPresenter? getErrorPresenter();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter? getPaywallPresenter();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode getPresentationMode();
+    property public java.util.Map<java.lang.String,com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> customVariables;
+    property public com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorPresenter? errorPresenter;
+    property public com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter? paywallPresenter;
+    property public com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode presentationMode;
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParamsDsl public static final class CheckpointParams.Builder {
+    ctor public CheckpointParams.Builder();
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams build();
+    method @KotlinOnly @kotlin.jvm.JvmSynthetic public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.Builder customVariables(kotlin.jvm.functions.Function1<com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.CustomVariablesBuilder,kotlin.Unit> block);
+    method @KotlinOnly @kotlin.jvm.JvmSynthetic public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.Builder errorPresenter(com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorPresenter errorPresenter);
+    method @KotlinOnly @kotlin.jvm.JvmSynthetic public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.Builder paywallPresenter(com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter paywallPresenter);
+    method @KotlinOnly @kotlin.jvm.JvmSynthetic public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.Builder presentationMode(com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode presentationMode);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.Builder setCustomVariables(java.util.Map<java.lang.String,? extends com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> customVariables);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.Builder setErrorPresenter(com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorPresenter? errorPresenter);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.Builder setPaywallPresenter(com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter? paywallPresenter);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.Builder setPresentationMode(com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode presentationMode);
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParamsDsl public static final class CheckpointParams.CustomVariablesBuilder {
+    ctor public CheckpointParams.CustomVariablesBuilder();
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.CustomVariablesBuilder add(String key, boolean value);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.CustomVariablesBuilder add(String key, com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue value);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.CustomVariablesBuilder add(String key, double value);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.CustomVariablesBuilder add(String key, float value);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.CustomVariablesBuilder add(String key, int value);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.CustomVariablesBuilder add(String key, String value);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.CustomVariablesBuilder add(String key, long value);
+    method public java.util.Map<java.lang.String,com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> build();
+    method @KotlinOnly @kotlin.jvm.JvmSynthetic public infix void to(String, boolean value);
+    method @KotlinOnly @kotlin.jvm.JvmSynthetic public infix void to(String, com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue value);
+    method @KotlinOnly @kotlin.jvm.JvmSynthetic public infix void to(String, double value);
+    method @KotlinOnly @kotlin.jvm.JvmSynthetic public infix void to(String, float value);
+    method @KotlinOnly @kotlin.jvm.JvmSynthetic public infix void to(String, int value);
+    method @KotlinOnly @Deprecated @kotlin.jvm.JvmSynthetic public infix void to(String, Object? value);
+    method @KotlinOnly @kotlin.jvm.JvmSynthetic public infix void to(String, String value);
+    method @KotlinOnly @kotlin.jvm.JvmSynthetic public infix void to(String, long value);
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI @kotlin.DslMarker public @interface CheckpointParamsDsl {
+  }
+
+  public final class CheckpointParamsKt {
+    method @KotlinOnly @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI @kotlin.jvm.JvmSynthetic public static com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams CheckpointParams(kotlin.jvm.functions.Function1<com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams.Builder,kotlin.Unit> block);
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public fun interface CheckpointPassedCallback {
+    method public void onCheckpointPassed(com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointResult result);
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI @dev.drewhamilton.poko.Poko public final class CheckpointResult {
+    method public boolean didObtainEntitlement(String identifier);
+    method public boolean didObtainProduct(String identifier);
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.CustomerInfo getCustomer();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowResult? getFlow();
+    method public boolean hasEntitlement(String identifier);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.ObtainedEntitlement? obtainedEntitlement(String identifier);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.ObtainedProduct? obtainedProduct(String identifier);
+    property public com.revenuecat.purchases.CustomerInfo customer;
+    property public com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowResult? flow;
+  }
+
+  public final class CheckpointsExtensionsKt {
+    method @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public static void checkpoint(com.revenuecat.purchases.Purchases, String checkpointIdentifier, com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams? params, com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointPassedCallback callback);
+    method @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public static void checkpoint(com.revenuecat.purchases.Purchases, String checkpointIdentifier, com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointPassedCallback callback);
+    method @InaccessibleFromKotlin public static com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorPresenter? getErrorPresenter(com.revenuecat.purchases.Purchases);
+    method @InaccessibleFromKotlin public static com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter? getPaywallPresenter(com.revenuecat.purchases.Purchases);
+    method @InaccessibleFromKotlin public static void setErrorPresenter(com.revenuecat.purchases.Purchases, com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorPresenter?);
+    method @InaccessibleFromKotlin public static void setPaywallPresenter(com.revenuecat.purchases.Purchases, com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter?);
+    property @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public static com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorPresenter? com.revenuecat.purchases.Purchases.errorPresenter;
+    property @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public static com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter? com.revenuecat.purchases.Purchases.paywallPresenter;
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public fun interface ErrorPresenter {
+    method public void present(com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorPresenter.Params params, com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorPresenter.Completion completion);
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public static fun interface ErrorPresenter.Completion {
+    method public void complete();
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI @dev.drewhamilton.poko.Poko public static final class ErrorPresenter.Params {
+    method @InaccessibleFromKotlin public String getCheckpointIdentifier();
+    method @InaccessibleFromKotlin public java.util.Map<java.lang.String,com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> getCustomVariables();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.PurchasesError getError();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointFailureKind getKind();
+    property public String checkpointIdentifier;
+    property public java.util.Map<java.lang.String,com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> customVariables;
+    property public com.revenuecat.purchases.PurchasesError error;
+    property public com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointFailureKind kind;
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public final class FlowPresentationMode {
+    field public static final com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode.Companion Companion;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode DEFAULT;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode MODAL_FULL_SCREEN;
+    field public static final com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode MODAL_SHEET;
+  }
+
+  public static final class FlowPresentationMode.Companion {
+    property public com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode DEFAULT;
+    property public com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode MODAL_FULL_SCREEN;
+    property public com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode MODAL_SHEET;
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI @dev.drewhamilton.poko.Poko public final class FlowResult {
+    method public boolean didObtainEntitlement(String identifier);
+    method public boolean didObtainProduct(String identifier);
+    method @InaccessibleFromKotlin public java.util.Set<com.revenuecat.purchases.ui.revenuecatui.checkpoints.ObtainedEntitlement> getObtainedEntitlements();
+    method @InaccessibleFromKotlin public java.util.Set<com.revenuecat.purchases.ui.revenuecatui.checkpoints.ObtainedProduct> getObtainedProducts();
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.ObtainedEntitlement? obtainedEntitlement(String identifier);
+    method public com.revenuecat.purchases.ui.revenuecatui.checkpoints.ObtainedProduct? obtainedProduct(String identifier);
+    property public java.util.Set<com.revenuecat.purchases.ui.revenuecatui.checkpoints.ObtainedEntitlement> obtainedEntitlements;
+    property public java.util.Set<com.revenuecat.purchases.ui.revenuecatui.checkpoints.ObtainedProduct> obtainedProducts;
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI @dev.drewhamilton.poko.Poko public final class ObtainedEntitlement {
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.EntitlementInfo getEntitlementInfo();
+    property public com.revenuecat.purchases.EntitlementInfo entitlementInfo;
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI @dev.drewhamilton.poko.Poko public final class ObtainedProduct {
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.models.StoreProduct getProduct();
+    property public com.revenuecat.purchases.models.StoreProduct product;
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public fun interface PaywallPresenter {
+    method public void present(com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter.Params params, com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter.Completion completion);
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public static fun interface PaywallPresenter.Completion {
+    method public void complete(com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter.Completion.Result result);
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI public abstract static class PaywallPresenter.Completion.Result {
+  }
+
+  public static final class PaywallPresenter.Completion.Result.Closed extends com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter.Completion.Result {
+    field public static final com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter.Completion.Result.Closed INSTANCE;
+  }
+
+  public static final class PaywallPresenter.Completion.Result.Continued extends com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter.Completion.Result {
+    field public static final com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter.Completion.Result.Continued INSTANCE;
+  }
+
+  public static final class PaywallPresenter.Completion.Result.NavigatedBack extends com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter.Completion.Result {
+    field public static final com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter.Completion.Result.NavigatedBack INSTANCE;
+  }
+
+  @com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI @dev.drewhamilton.poko.Poko public static final class PaywallPresenter.Params {
+    method @InaccessibleFromKotlin public String getCheckpointIdentifier();
+    method @InaccessibleFromKotlin public java.util.Map<java.lang.String,com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> getCustomVariables();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.Offering getOffering();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode getPresentationMode();
+    property public String checkpointIdentifier;
+    property public java.util.Map<java.lang.String,com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> customVariables;
+    property public com.revenuecat.purchases.Offering offering;
+    property public com.revenuecat.purchases.ui.revenuecatui.checkpoints.FlowPresentationMode presentationMode;
+  }
+
+}
+
+package com.revenuecat.purchases.ui.revenuecatui.composables {
+
+  public final class AutoResizedTextKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void AutoResizedText(String text, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.Color color, optional androidx.compose.ui.text.TextStyle style, optional androidx.compose.ui.text.font.FontWeight fontWeight, optional androidx.compose.ui.text.style.TextAlign textAlign);
+  }
+
+  public final class CloseButtonKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void CloseButton(androidx.compose.foundation.layout.BoxScope, boolean shouldDisplayDismissButton, androidx.compose.ui.graphics.Color? color, boolean actionInProgress, kotlin.jvm.functions.Function0<kotlin.Unit> onClick);
+  }
+
+  public final class DisableTouchesComposableKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void DisableTouchesComposable(optional boolean shouldDisable, kotlin.jvm.functions.Function0<kotlin.Unit> content);
+  }
+
+  public final class InsetSpacersKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void StatusBarSpacer();
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void SystemBarsSpacer();
+  }
+
+}
+
+package com.revenuecat.purchases.ui.revenuecatui.customercenter {
+
+  public final class CustomerCenterKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void CustomerCenter(optional androidx.compose.ui.Modifier modifier, optional com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenterOptions options, kotlin.jvm.functions.Function0<kotlin.Unit> onDismiss);
+  }
+
+  public final class CustomerCenterOptions {
+  }
+
+  public static final class CustomerCenterOptions.Builder {
+    ctor public CustomerCenterOptions.Builder();
+    method public com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenterOptions build();
+    method public com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenterOptions.Builder setListener(com.revenuecat.purchases.customercenter.CustomerCenterListener? listener);
+  }
+
+  public final class ShowCustomerCenter extends androidx.activity.result.contract.ActivityResultContract<kotlin.Unit,kotlin.Unit> {
+    ctor public ShowCustomerCenter();
+    method public android.content.Intent createIntent(android.content.Context context, kotlin.Unit input);
+    method public void parseResult(int resultCode, android.content.Intent? intent);
+  }
+
+}
+
+package com.revenuecat.purchases.ui.revenuecatui.extensions {
+
+  public final class TypographyExtensionsKt {
+    method public static androidx.compose.material3.Typography copyWithFontProvider(androidx.compose.material3.Typography, com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider fontProvider);
+  }
+
+  public final class UrisKt {
+    method public static void openUriOrElse(android.content.Context, String uri, kotlin.jvm.functions.Function1<? super java.lang.Exception,kotlin.Unit> fallbackAction);
+  }
+
+}
+
+package com.revenuecat.purchases.ui.revenuecatui.fonts {
+
+  @androidx.compose.runtime.Immutable public final class CustomFontProvider implements com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider {
+    ctor public CustomFontProvider(androidx.compose.ui.text.font.FontFamily fontFamily);
+    method public androidx.compose.ui.text.font.FontFamily getFont(com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType type);
+  }
+
+  @androidx.compose.runtime.Immutable public final class CustomParcelizableFontProvider implements com.revenuecat.purchases.ui.revenuecatui.fonts.ParcelizableFontProvider {
+    ctor public CustomParcelizableFontProvider(com.revenuecat.purchases.ui.revenuecatui.fonts.PaywallFontFamily fontFamily);
+    method public com.revenuecat.purchases.ui.revenuecatui.fonts.PaywallFontFamily getFont(com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType type);
+  }
+
+  public interface FontProvider {
+    method public androidx.compose.ui.text.font.FontFamily? getFont(com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType type);
+  }
+
+  @androidx.compose.runtime.Immutable @dev.drewhamilton.poko.Poko @kotlinx.parcelize.Parcelize public final class GoogleFontProvider implements android.os.Parcelable {
+    ctor public GoogleFontProvider(@ArrayRes int certificates, optional String providerAuthority, optional String providerPackage);
+    method @InaccessibleFromKotlin public int getCertificates();
+    method @InaccessibleFromKotlin public String getProviderAuthority();
+    method @InaccessibleFromKotlin public String getProviderPackage();
+    method public androidx.compose.ui.text.googlefonts.GoogleFont.Provider toGoogleProvider();
+    property public int certificates;
+    property public String providerAuthority;
+    property public String providerPackage;
+  }
+
+  public interface ParcelizableFontProvider {
+    method public com.revenuecat.purchases.ui.revenuecatui.fonts.PaywallFontFamily? getFont(com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType type);
+  }
+
+  @androidx.compose.runtime.Stable public abstract sealed exhaustive class PaywallFont implements android.os.Parcelable {
+  }
+
+  @androidx.compose.runtime.Immutable @dev.drewhamilton.poko.Poko @kotlinx.parcelize.Parcelize public static final class PaywallFont.AssetFont extends com.revenuecat.purchases.ui.revenuecatui.fonts.PaywallFont {
+    ctor public PaywallFont.AssetFont(String path, optional androidx.compose.ui.text.font.FontWeight fontWeight, optional int fontStyle);
+    method @InaccessibleFromKotlin public int getFontStyle();
+    method @InaccessibleFromKotlin public androidx.compose.ui.text.font.FontWeight getFontWeight();
+    method @InaccessibleFromKotlin public String getPath();
+    property public int fontStyle;
+    property @kotlinx.parcelize.TypeParceler public androidx.compose.ui.text.font.FontWeight fontWeight;
+    property public String path;
+  }
+
+  @androidx.compose.runtime.Immutable @dev.drewhamilton.poko.Poko @kotlinx.parcelize.Parcelize public static final class PaywallFont.GoogleFont extends com.revenuecat.purchases.ui.revenuecatui.fonts.PaywallFont {
+    ctor public PaywallFont.GoogleFont(String fontName, com.revenuecat.purchases.ui.revenuecatui.fonts.GoogleFontProvider fontProvider, optional androidx.compose.ui.text.font.FontWeight fontWeight, optional int fontStyle);
+    method @InaccessibleFromKotlin public String getFontName();
+    method @InaccessibleFromKotlin public com.revenuecat.purchases.ui.revenuecatui.fonts.GoogleFontProvider getFontProvider();
+    method @InaccessibleFromKotlin public int getFontStyle();
+    method @InaccessibleFromKotlin public androidx.compose.ui.text.font.FontWeight getFontWeight();
+    property public String fontName;
+    property public com.revenuecat.purchases.ui.revenuecatui.fonts.GoogleFontProvider fontProvider;
+    property public int fontStyle;
+    property @kotlinx.parcelize.TypeParceler public androidx.compose.ui.text.font.FontWeight fontWeight;
+  }
+
+  @androidx.compose.runtime.Immutable @dev.drewhamilton.poko.Poko @kotlinx.parcelize.Parcelize public static final class PaywallFont.ResourceFont extends com.revenuecat.purchases.ui.revenuecatui.fonts.PaywallFont {
+    ctor public PaywallFont.ResourceFont(@FontRes int resourceId, optional androidx.compose.ui.text.font.FontWeight fontWeight, optional int fontStyle);
+    method @InaccessibleFromKotlin public int getFontStyle();
+    method @InaccessibleFromKotlin public androidx.compose.ui.text.font.FontWeight getFontWeight();
+    method @InaccessibleFromKotlin public int getResourceId();
+    property public int fontStyle;
+    property @kotlinx.parcelize.TypeParceler public androidx.compose.ui.text.font.FontWeight fontWeight;
+    property public int resourceId;
+  }
+
+  @androidx.compose.runtime.Immutable @dev.drewhamilton.poko.Poko @kotlinx.parcelize.Parcelize public final class PaywallFontFamily implements android.os.Parcelable {
+    ctor public PaywallFontFamily(java.util.List<? extends com.revenuecat.purchases.ui.revenuecatui.fonts.PaywallFont> fonts);
+    method @InaccessibleFromKotlin public java.util.List<com.revenuecat.purchases.ui.revenuecatui.fonts.PaywallFont> getFonts();
+    property public java.util.List<com.revenuecat.purchases.ui.revenuecatui.fonts.PaywallFont> fonts;
+  }
+
+  public enum TypographyType {
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType BODY_LARGE;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType BODY_MEDIUM;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType BODY_SMALL;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType DISPLAY_LARGE;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType DISPLAY_MEDIUM;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType DISPLAY_SMALL;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType HEADLINE_LARGE;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType HEADLINE_MEDIUM;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType HEADLINE_SMALL;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType LABEL_LARGE;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType LABEL_MEDIUM;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType LABEL_SMALL;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType TITLE_LARGE;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType TITLE_MEDIUM;
+    enum_constant public static final com.revenuecat.purchases.ui.revenuecatui.fonts.TypographyType TITLE_SMALL;
+  }
+
+}
+
+package com.revenuecat.purchases.ui.revenuecatui.utils {
+
+  public fun interface Resumable {
+    method public default operator void invoke(optional boolean shouldResume);
+    method public void resume(boolean shouldResume);
+  }
+
+}
+
+package com.revenuecat.purchases.ui.revenuecatui.views {
+
+  public final class CustomerCenterView extends androidx.compose.ui.platform.AbstractComposeView implements androidx.lifecycle.LifecycleOwner androidx.savedstate.SavedStateRegistryOwner androidx.lifecycle.ViewModelStoreOwner {
+    ctor public CustomerCenterView(android.content.Context context);
+    ctor public CustomerCenterView(android.content.Context context, android.util.AttributeSet? attrs);
+    ctor public CustomerCenterView(android.content.Context context, android.util.AttributeSet? attrs, int defStyleAttr);
+    ctor public CustomerCenterView(android.content.Context context, optional com.revenuecat.purchases.customercenter.CustomerCenterListener? customerCenterListener);
+    ctor public CustomerCenterView(android.content.Context context, optional com.revenuecat.purchases.customercenter.CustomerCenterListener? customerCenterListener, optional kotlin.jvm.functions.Function0<kotlin.Unit>? dismissHandler);
+    ctor public CustomerCenterView(android.content.Context context, optional kotlin.jvm.functions.Function0<kotlin.Unit>? dismissHandler);
+    method @KotlinOnly @androidx.compose.runtime.Composable public void Content();
+    method @InaccessibleFromKotlin public androidx.lifecycle.Lifecycle getLifecycle();
+    method @InaccessibleFromKotlin public androidx.savedstate.SavedStateRegistry getSavedStateRegistry();
+    method @InaccessibleFromKotlin public androidx.lifecycle.ViewModelStore getViewModelStore();
+    method public void onBackPressed();
+    method public void setCustomerCenterListener(com.revenuecat.purchases.customercenter.CustomerCenterListener? customerCenterListener);
+    method public void setDismissHandler(kotlin.jvm.functions.Function0<kotlin.Unit>? dismissHandler);
+  }
+
+  public class OriginalTemplatePaywallFooterView extends android.widget.FrameLayout {
+    ctor public OriginalTemplatePaywallFooterView(android.content.Context context);
+    ctor public OriginalTemplatePaywallFooterView(android.content.Context context, android.util.AttributeSet? attrs);
+    ctor public OriginalTemplatePaywallFooterView(android.content.Context context, android.util.AttributeSet? attrs, int defStyleAttr);
+    ctor public OriginalTemplatePaywallFooterView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering);
+    ctor public OriginalTemplatePaywallFooterView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener);
+    ctor public OriginalTemplatePaywallFooterView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener, optional com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider);
+    ctor public OriginalTemplatePaywallFooterView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener, optional com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider, optional boolean condensed);
+    ctor public OriginalTemplatePaywallFooterView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener, optional com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider, optional boolean condensed, optional kotlin.jvm.functions.Function0<kotlin.Unit>? dismissHandler);
+    method public final void setDismissHandler(kotlin.jvm.functions.Function0<kotlin.Unit>? dismissHandler);
+    method public final void setFontProvider(com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider);
+    method @Deprecated public final void setOfferingId(String? offeringId);
+    method public final void setPaywallListener(com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener);
+  }
+
+  @Deprecated public class PaywallFooterView extends com.revenuecat.purchases.ui.revenuecatui.views.OriginalTemplatePaywallFooterView {
+    ctor @Deprecated public PaywallFooterView(android.content.Context context);
+    ctor @Deprecated public PaywallFooterView(android.content.Context context, android.util.AttributeSet? attrs);
+    ctor @Deprecated public PaywallFooterView(android.content.Context context, android.util.AttributeSet? attrs, int defStyleAttr);
+    ctor @Deprecated public PaywallFooterView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering);
+    ctor @Deprecated public PaywallFooterView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener);
+    ctor @Deprecated public PaywallFooterView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener, optional com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider);
+    ctor @Deprecated public PaywallFooterView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener, optional com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider, optional boolean condensed);
+    ctor @Deprecated public PaywallFooterView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener, optional com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider, optional boolean condensed, optional kotlin.jvm.functions.Function0<kotlin.Unit>? dismissHandler);
+  }
+
+  public final class PaywallView extends androidx.compose.ui.platform.AbstractComposeView implements androidx.lifecycle.LifecycleOwner androidx.savedstate.SavedStateRegistryOwner androidx.lifecycle.ViewModelStoreOwner {
+    ctor public PaywallView(android.content.Context context);
+    ctor public PaywallView(android.content.Context context, android.util.AttributeSet? attrs);
+    ctor public PaywallView(android.content.Context context, android.util.AttributeSet? attrs, int defStyleAttr);
+    ctor public PaywallView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering);
+    ctor public PaywallView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener);
+    ctor public PaywallView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener, optional com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider);
+    ctor public PaywallView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener, optional com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider, optional Boolean? shouldDisplayDismissButton);
+    ctor public PaywallView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener, optional com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider, optional Boolean? shouldDisplayDismissButton, optional com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic? purchaseLogic);
+    ctor public PaywallView(android.content.Context context, optional com.revenuecat.purchases.Offering? offering, optional com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener, optional com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider, optional Boolean? shouldDisplayDismissButton, optional com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic? purchaseLogic, optional kotlin.jvm.functions.Function0<kotlin.Unit>? dismissHandler);
+    ctor public PaywallView(android.content.Context context, com.revenuecat.purchases.Offering? offering, com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener, com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider, Boolean? shouldDisplayDismissButton, kotlin.jvm.functions.Function0<kotlin.Unit>? dismissHandler);
+    method @KotlinOnly @androidx.compose.runtime.Composable public void Content();
+    method @InaccessibleFromKotlin public androidx.lifecycle.Lifecycle getLifecycle();
+    method @InaccessibleFromKotlin public androidx.savedstate.SavedStateRegistry getSavedStateRegistry();
+    method @InaccessibleFromKotlin public androidx.lifecycle.ViewModelStore getViewModelStore();
+    method public void onBackPressed();
+    method public void setCustomVariables(java.util.Map<java.lang.String,? extends com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue> variables);
+    method public void setDismissHandler(kotlin.jvm.functions.Function0<kotlin.Unit>? dismissHandler);
+    method public void setDisplayDismissButton(boolean shouldDisplayDismissButton);
+    method public void setFontProvider(com.revenuecat.purchases.ui.revenuecatui.fonts.FontProvider? fontProvider);
+    method public void setOfferingId(String? offeringId);
+    method public void setOfferingId(String? offeringId, optional com.revenuecat.purchases.PresentedOfferingContext? presentedOfferingContext);
+    method public void setPaywallListener(com.revenuecat.purchases.ui.revenuecatui.PaywallListener? listener);
+    method public void setPurchaseLogic(com.revenuecat.purchases.ui.revenuecatui.PaywallPurchaseLogic? purchaseLogic);
+  }
+
+}
+

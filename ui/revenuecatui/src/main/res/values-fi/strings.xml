@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OK">OK</string>
+    <string name="loading">Ladataan</string>
+    <string name="all_plans">Kaikki tilaukset</string>
+    <string name="privacy">Yksityisyys</string>
+    <string name="privacy_policy">Tietosuojakäytäntö</string>
+    <string name="restore">Palauta</string>
+    <string name="restore_purchases">Palauta ostot</string>
+    <string name="terms">Ehdot</string>
+    <string name="terms_and_conditions">Käyttöehdot</string>
+    <string name="annual">Vuosittainen</string>
+    <string name="semester">6 kuukautta</string>
+    <string name="quarter">3 kuukautta</string>
+    <string name="bimonthly">2 kuukautta</string>
+    <string name="monthly">Kuukausittain</string>
+    <string name="weekly">Viikoittain</string>
+    <string name="lifetime">Elinikä</string>
+    <string name="package_discount">%1$d%% alennus</string>
+    <string name="continue_cta">Jatkaa</string>
+    <string name="default_offer_details_with_intro_offer">Aloita {{ sub_offer_duration }} -kokeilu ja sitten {{ total_price_and_per_month }}.</string>
+    <string name="no_browser_cannot_open_link">Selainta ei ole asennettu. Linkkiä ei voitu avata.</string>
+    <string name="cannot_open_link">Virheellinen linkki. Ei voitu avata.</string>
+    <string name="revenuecatui_purchase">Osta</string>
+    <string name="revenuecatui_restore_purchases">@string/restore_purchases</string>
+    <string name="revenuecatui_preview_workflow_load_error">Esikatselun työnkulkua ei voitu ladata. Yritä uudelleen.</string>
+    <string name="revenuecatui_checkpoint_error_network">Yhteyden muodostaminen epäonnistui. Tarkista internetyhteytesi ja yritä uudelleen.</string>
+    <string name="revenuecatui_checkpoint_error_load">Tätä sisältöä ei voitu ladata. Yritä myöhemmin uudelleen.</string>
+    <string name="revenuecatui_checkpoint_error_store">Kaupassa ilmeni ongelma. Yritä myöhemmin uudelleen.</string>
+    <string name="revenuecatui_checkpoint_error_purchase_not_allowed">Ostokset eivät ole sallittuja tällä laitteella.</string>
+    <string name="revenuecatui_checkpoint_error_product_unavailable">Tämä tuote ei ole juuri nyt saatavilla.</string>
+    <string name="revenuecatui_checkpoint_error_already_purchased">Omistat jo tämän tuotteen.</string>
+    <string name="revenuecatui_checkpoint_error_payment_pending">Maksusi on odottamassa. Saat käyttöoikeuden, kun se on hyväksytty.</string>
+    <string name="revenuecatui_checkpoint_error_generic">Jokin meni pieleen. Yritä uudelleen.</string>
+    <string name="revenuecatui_checkpoint_error_sync">Ostoksiasi ei voitu vahvistaa. Yritä myöhemmin uudelleen.</string>
+</resources>

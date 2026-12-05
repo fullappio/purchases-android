@@ -1,0 +1,323 @@
+@file:OptIn(InternalRevenueCatAPI::class)
+
+package com.revenuecat.purchases.checkpoints
+
+import com.revenuecat.purchases.InternalRevenueCatAPI
+import com.revenuecat.purchases.Offering
+import com.revenuecat.purchases.Offerings
+import com.revenuecat.purchases.PurchasesError
+import com.revenuecat.purchases.PurchasesErrorCode
+import com.revenuecat.purchases.PurchasesException
+import com.revenuecat.purchases.UiConfig
+import com.revenuecat.purchases.common.CustomVariableKeyValidator
+import com.revenuecat.purchases.common.audiences.AudiencesConfigProvider
+import com.revenuecat.purchases.common.checkpoints.CheckpointRule
+import com.revenuecat.purchases.common.checkpoints.CheckpointRulesResolution
+import com.revenuecat.purchases.common.checkpoints.CheckpointsConfigProvider
+import com.revenuecat.purchases.common.debugLog
+import com.revenuecat.purchases.common.errorLog
+import com.revenuecat.purchases.common.events.FeatureEvent
+import com.revenuecat.purchases.common.infoLog
+import com.revenuecat.purchases.common.localrules.LocalRulesEvaluator
+import com.revenuecat.purchases.common.localrules.RulesDimensionValue
+import com.revenuecat.purchases.common.uiconfig.UiConfigProvider
+import com.revenuecat.purchases.common.verboseLog
+import com.revenuecat.purchases.common.warnLog
+import com.revenuecat.purchases.common.workflows.PublishedWorkflow
+import com.revenuecat.purchases.common.workflows.WorkflowManager
+import com.revenuecat.purchases.common.workflows.WorkflowStep
+import com.revenuecat.purchases.common.workflows.WorkflowStepGating
+import com.revenuecat.purchases.common.workflows.events.WorkflowEvent
+import com.revenuecat.purchases.common.workflows.events.WorkflowStepEntryReason
+import com.revenuecat.purchases.withPresentedCheckpointIdentifier
+import com.revenuecat.purchases.withPresentedWorkflowContext
+import kotlinx.coroutines.CancellationException
+import java.util.Date
+import java.util.UUID
+
+/**
+ * Resolves a checkpoint through the `checkpoint_rules` topic: the checkpoint's rules are read from remote config
+ * and evaluated in order against locally collected dimensions, and the first rule whose audience matches wins.
+ *
+ * The winner is final. If its workflow turns out to be unservable — its body unavailable, a step's gate
+ * unreadable, or the offerings its steps present unfetchable — the checkpoint resolves to
+ * [CheckpointResolution.NoAction.Reason.CONFIGURATION_UNAVAILABLE] rather than falling through to a rule the
+ * customer was not the first choice for. Which offering each UI step presents is not checked here: the workflow is
+ * presented against the fetched offerings and a step whose offering is missing fails when it is reached.
+ *
+ * Resolution reads config across several suspension points, so a commit (or an identity change) can land halfway
+ * through and leave the rules the winner was picked from stale. That answer is discarded and resolution starts
+ * over against the new state, once — a second stale attempt reports
+ * [CheckpointResolution.NoAction.Reason.CONFIGURATION_UNAVAILABLE] rather than spinning on a burst of commits.
+ *
+ * [SIMULATED_ERROR_CHECKPOINT_ID] is the one piece of PoC scaffolding left: it is the only way for the tester
+ * apps to exercise the throw path, since nothing in the config-driven path throws.
+ */
+@Suppress("TooManyFunctions", "LongParameterList")
+internal class CheckpointWorkflowResolverImpl(
+    private val workflowManager: WorkflowManager,
+    private val uiConfigProvider: UiConfigProvider,
+    private val checkpointsConfigProvider: CheckpointsConfigProvider,
+    private val audiencesConfigProvider: AudiencesConfigProvider,
+    private val localRulesEvaluator: LocalRulesEvaluator,
+    private val getOfferings: suspend () -> Offerings,
+    private val track: (FeatureEvent) -> Unit = {},
+) : CheckpointWorkflowResolver {
+
+    override suspend fun resolve(
+        identifier: String,
+        customVariables: Map<String, RulesDimensionValue>,
+    ): CheckpointResolution {
+        if (identifier == SIMULATED_ERROR_CHECKPOINT_ID) {
+            val error = PurchasesError(
+                PurchasesErrorCode.ConfigurationError,
+                "Simulated error: checkpoint workflow not presentable.",
+            )
+            errorLog(error)
+            throw PurchasesException(error)
+        }
+        // One id per hit, shared by every event it produces, so a retried attempt keeps it.
+        val traceId = UUID.randomUUID().toString()
+        attemptResolve(identifier, customVariables, traceId)?.let { return it }
+        verboseLog { "Remote config changed while resolving checkpoint '$identifier'; resolving it again." }
+        return attemptResolve(identifier, customVariables, traceId)
+            ?: configurationUnavailable("Remote config kept changing while resolving checkpoint '$identifier'.")
+    }
+
+    /**
+     * One resolution attempt against a single config generation, or `null` if the generation moved under it — the
+     * rules the winning rule came from are no longer the committed ones, so the answer can't be reported as if it
+     * were. [resolve] retries such an attempt exactly once, so resolution never runs more than twice.
+     */
+    @Suppress("ReturnCount", "CyclomaticComplexMethod")
+    private suspend fun attemptResolve(
+        identifier: String,
+        customVariables: Map<String, RulesDimensionValue>,
+        traceId: String,
+    ): CheckpointResolution? {
+        val rulesResolution = when (val resolution = checkpointsConfigProvider.resolveCheckpoint(identifier)) {
+            is CheckpointRulesResolution.Found -> resolution
+            CheckpointRulesResolution.NotConfigured -> return unknownCheckpoint(identifier)
+            CheckpointRulesResolution.Unavailable ->
+                return configurationUnavailable("The rules for checkpoint '$identifier' could not be read.")
+        }
+        val matchResult = matchRule(
+            audiencesConfigProvider,
+            identifier,
+            rulesResolution.checkpoint.rules,
+            customVariables,
+        )
+        // Checked before the result is unwrapped: a match that failed against a generation that moved mid-read
+        // (audiences read from a later commit than the rules) is stale rather than authoritative, and deserves
+        // the retry as much as a stale success does.
+        if (!checkpointsConfigProvider.isCurrent(rulesResolution)) return null
+        // An audience the SDK failed to evaluate (unreadable audiences, a predicate the engine cannot run) is not
+        // the same answer as an audience the customer is outside of, so it can't report NO_MATCH. A predicate on a
+        // dimension this SDK does not supply is the latter: the evaluator already counts it as a non-match.
+        val rule = matchResult.getOrElse { error ->
+            return configurationUnavailable(
+                "The audiences for checkpoint '$identifier' could not be evaluated: ${error.message}",
+            )
+        }
+        if (rule == null) return noMatch(identifier)
+        val uiConfig = try {
+            uiConfigProvider.getUiConfig()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            errorLog(e) { "UI config could not be fetched for checkpoint '$identifier'." }
+            null
+        } ?: return configurationUnavailable("UI config is unavailable for checkpoint '$identifier'.")
+        // Held back until the result is known to be current, so a stale attempt that gets retried emits nothing.
+        val pendingEvents = mutableListOf<FeatureEvent>()
+        return resolveRule(identifier, workflowManager, rule, uiConfig, traceId, pendingEvents)
+            .takeIf { checkpointsConfigProvider.isCurrent(rulesResolution) }
+            ?.also { pendingEvents.forEach(track) }
+    }
+
+    /**
+     * The whole audience dictionary is read once, so every rule is matched against audiences from the same
+     * committed config, and matching itself never re-reads config.
+     */
+    @Suppress("ReturnCount")
+    private suspend fun matchRule(
+        audiencesConfigProvider: AudiencesConfigProvider,
+        identifier: String,
+        rules: List<CheckpointRule>,
+        customVariables: Map<String, RulesDimensionValue>,
+    ): Result<CheckpointRule?> {
+        if (rules.isEmpty()) return Result.success(null)
+        val audiences = audiencesConfigProvider.getAudiences()
+            ?: return Result.failure(AudiencesUnavailableException())
+        return localRulesEvaluator.match(
+            rules = rules,
+            customVariables = CustomVariableKeyValidator.validateAndFilter(customVariables),
+            logPrefix = "[Checkpoint '$identifier'] ",
+        ) { rule ->
+            audiences[rule.audienceId]
+                ?.let { audience -> Result.success(audience.rules) }
+                ?: Result.failure(AudienceUnavailableException(rule.audienceId))
+        }
+    }
+
+    @Suppress("ReturnCount")
+    private suspend fun resolveRule(
+        checkpointIdentifier: String,
+        workflowManager: WorkflowManager,
+        rule: CheckpointRule,
+        uiConfig: UiConfig,
+        traceId: String,
+        pendingEvents: MutableList<FeatureEvent>,
+    ): CheckpointResolution {
+        val workflow = try {
+            workflowManager.getWorkflowBody(rule.workflowId)
+        } catch (e: PurchasesException) {
+            return unservableRule(rule, "it could not be loaded: ${e.error}", traceId)
+        }
+        val initialStep = workflow.steps[workflow.initialStepId]
+            ?: return unservableRule(rule, "its initial step was not found", traceId)
+        workflow.steps.values.firstOrNull { it.gating == WorkflowStepGating.Invalid }?.let { step ->
+            return unservableRule(rule, "step '${step.id}' has invalid gating", traceId)
+        }
+        return if (initialStep.isOfferingStep) {
+            if (workflow.steps.size != 1) {
+                unservableRule(rule, "an offering step cannot be mixed with other steps", traceId)
+            } else {
+                resolveOfferingRule(checkpointIdentifier, rule, workflow, initialStep, traceId, pendingEvents)
+            }
+        } else if (workflow.steps.values.any { it.isOfferingStep }) {
+            unservableRule(rule, "a UI workflow cannot contain offering steps", traceId)
+        } else {
+            resolveUiRule(checkpointIdentifier, rule, workflow, uiConfig, traceId)
+        }
+    }
+
+    /**
+     * An offering step has no UI, so it is the whole workflow: it starts when it is entered and completes once the
+     * offering it presents has loaded. A step that cannot be served never completes.
+     */
+    @Suppress("ReturnCount")
+    private suspend fun resolveOfferingRule(
+        checkpointIdentifier: String,
+        rule: CheckpointRule,
+        workflow: PublishedWorkflow,
+        step: WorkflowStep,
+        traceId: String,
+        pendingEvents: MutableList<FeatureEvent>,
+    ): CheckpointResolution {
+        val offeringIdentifier = step.offeringIdentifier
+            ?: return unservableRule(rule, "the offering step has no valid offering identifier", traceId)
+
+        val workflowBlobRef = workflowManager.workflowBlobRef(rule.workflowId)
+        pendingEvents += WorkflowEvent.StepStarted(
+            creationData = WorkflowEvent.CreationData(UUID.randomUUID(), Date()),
+            workflowId = workflow.id,
+            stepId = step.id,
+            traceId = traceId,
+            entryReason = WorkflowStepEntryReason.START.value,
+            isFirstStep = true,
+            isLastStep = true,
+            workflowBlobRef = workflowBlobRef,
+            fallbackOriginalStepId = step.fallbackOriginalStepId,
+            experiment = step.experimentData(workflowBlobRef),
+        )
+        val offering = loadOfferings(checkpointIdentifier)?.all?.get(offeringIdentifier)
+            ?: return unservableRule(rule, "offering '$offeringIdentifier' was not found in offerings", traceId)
+        pendingEvents += WorkflowEvent.StepCompleted(
+            creationData = WorkflowEvent.CreationData(UUID.randomUUID(), Date()),
+            workflowId = workflow.id,
+            stepId = step.id,
+            traceId = traceId,
+            isFirstStep = true,
+            isLastStep = true,
+            workflowBlobRef = workflowBlobRef,
+            fallbackOriginalStepId = step.fallbackOriginalStepId,
+            experiment = step.experimentData(workflowBlobRef),
+        )
+        val matched = matchedOffering(
+            offering.withPresentedWorkflowContext(workflow.id, step.id, workflowBlobRef),
+            checkpointIdentifier,
+            rule,
+            traceId,
+        )
+        debugLog {
+            "Checkpoint resolved to offering '${matched.offering.identifier}' from workflow '${rule.workflowId}'"
+        }
+        return matched
+    }
+
+    private fun matchedOffering(
+        offering: Offering,
+        checkpointIdentifier: String,
+        rule: CheckpointRule,
+        traceId: String,
+    ): CheckpointResolution.MatchedOffering =
+        CheckpointResolution.MatchedOffering(
+            offering.withPresentedCheckpointIdentifier(checkpointIdentifier, traceId),
+            checkpointRuleId = rule.id,
+            traceId = traceId,
+        )
+
+    private suspend fun resolveUiRule(
+        checkpointIdentifier: String,
+        rule: CheckpointRule,
+        workflow: PublishedWorkflow,
+        uiConfig: UiConfig,
+        traceId: String,
+    ): CheckpointResolution {
+        val offerings = loadOfferings(checkpointIdentifier)
+            ?: return unservableRule(rule, "the offerings its steps present could not be fetched", traceId)
+        debugLog { "Checkpoint resolved to workflow '${rule.workflowId}'" }
+        workflowManager.prewarmWorkflowAssets(workflow, uiConfig)
+        return CheckpointResolution.MatchedWorkflow(
+            workflow,
+            uiConfig,
+            offerings,
+            checkpointRuleId = rule.id,
+            traceId = traceId,
+            workflowBlobRef = workflowManager.workflowBlobRef(rule.workflowId),
+        )
+    }
+
+    private suspend fun loadOfferings(checkpointIdentifier: String): Offerings? =
+        try {
+            getOfferings()
+        } catch (e: PurchasesException) {
+            errorLog { "Offerings could not be fetched for checkpoint '$checkpointIdentifier': ${e.error}" }
+            null
+        }
+
+    private fun unservableRule(
+        rule: CheckpointRule,
+        reason: String,
+        traceId: String,
+    ): CheckpointResolution.NoAction {
+        warnLog { "The matched checkpoint rule for workflow '${rule.workflowId}' can't be served: $reason." }
+        return CheckpointResolution.NoAction(CheckpointResolution.NoAction.Reason.CONFIGURATION_UNAVAILABLE, traceId)
+    }
+
+    private fun configurationUnavailable(message: String): CheckpointResolution.NoAction {
+        errorLog { message }
+        return CheckpointResolution.NoAction(CheckpointResolution.NoAction.Reason.CONFIGURATION_UNAVAILABLE)
+    }
+
+    private fun unknownCheckpoint(identifier: String): CheckpointResolution.NoAction {
+        infoLog { "Checkpoint '$identifier' is not configured in the dashboard." }
+        return CheckpointResolution.NoAction(CheckpointResolution.NoAction.Reason.UNKNOWN_CHECKPOINT)
+    }
+
+    private fun noMatch(identifier: String): CheckpointResolution.NoAction {
+        debugLog { "No rule for checkpoint '$identifier' matched." }
+        return CheckpointResolution.NoAction(CheckpointResolution.NoAction.Reason.NO_MATCH)
+    }
+
+    private class AudienceUnavailableException(identifier: String) :
+        Exception("audience '$identifier' could not be read")
+
+    private class AudiencesUnavailableException :
+        Exception("the audiences configuration could not be read")
+
+    private companion object {
+        const val SIMULATED_ERROR_CHECKPOINT_ID = "f0rc3_3rr0r"
+    }
+}

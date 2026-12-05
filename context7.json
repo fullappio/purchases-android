@@ -1,0 +1,39 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "FullRevenue Android SDK",
+  "description": "FullRevenue's MIT fork of RevenueCat's Android SDK, pointed at FullRevenue, the open-source RevenueCat alternative for in-app purchases and subscriptions.",
+  "folders": [],
+  "excludeFolders": [
+    ".circleci",
+    ".github",
+    "fastlane",
+    ".fullrevenue",
+    "scripts",
+    "api-tester",
+    "baselineprofile",
+    "build-logic",
+    "codegen",
+    "danger",
+    "detekt-rules",
+    "examples",
+    "integration-tests",
+    "maestro",
+    "test-apps",
+    "upstream",
+    "dokka-hide-internal",
+    ".idea",
+    ".run",
+    ".cursor"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "CHANGELOG.latest.md",
+    "CHANGELOG-LATEST.md"
+  ],
+  "rules": [
+    "Add the Maven repository https://maven.fullapp.io, then `implementation(\"io.fullapp.fullrevenue:purchases:<version>-fullrevenue\")` (and `purchases-ui` for paywalls). Artifact ids match RevenueCat's.",
+    "Kotlin packages stay `com.revenuecat.purchases.*`, so imports such as `import com.revenuecat.purchases.Purchases` do not change.",
+    "FullRevenue (https://up.vocostar.com) is the default API host. For a self-hosted server, set `Purchases.proxyURL = URL(\"https://fullrevenue.example.com\")` before `Purchases.configure`.",
+    "Pass the app's public key from the FullRevenue dashboard (it starts with goog_) to `PurchasesConfiguration.Builder`."
+  ]
+}

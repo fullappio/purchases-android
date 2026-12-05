@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OK">OK</string>
+    <string name="loading">Жүктелуде</string>
+    <string name="all_plans">Барлық жазылымдар</string>
+    <string name="privacy">Құпиялық</string>
+    <string name="privacy_policy">Құпиялық саясаты</string>
+    <string name="restore">Қалпына келтіру</string>
+    <string name="restore_purchases">Сатып алуды қалпына келтіру</string>
+    <string name="terms">Шарттар</string>
+    <string name="terms_and_conditions">Пайдалану шарттары</string>
+    <string name="annual">Жылдық</string>
+    <string name="semester">6 ай</string>
+    <string name="quarter">3 ай</string>
+    <string name="bimonthly">2 ай</string>
+    <string name="monthly">Айлық</string>
+    <string name="weekly">Апталық</string>
+    <string name="lifetime">Өмірлік</string>
+    <string name="package_discount">%1$d%% жеңілдік</string>
+    <string name="continue_cta">Жалғастыру</string>
+    <string name="default_offer_details_with_intro_offer">{{ sub_offer_duration }} сынақ нұсқасын бастаңыз, содан кейін {{ total_price_and_per_month }}.</string>
+    <string name="no_browser_cannot_open_link">Шолғыш орнатылмаған. Сілтеме ашылмады.</string>
+    <string name="cannot_open_link">Сілтеме жарамсыз. Ашылмады.</string>
+    <string name="revenuecatui_purchase">Сатып алу</string>
+    <string name="revenuecatui_restore_purchases">@string/restore_purchases</string>
+    <string name="revenuecatui_preview_workflow_load_error">Алдын ала қарау жұмыс процесін жүктеу мүмкін болмады. Қайталап көріңіз.</string>
+    <string name="revenuecatui_checkpoint_error_network">Қосылу мүмкін болмады. Интернет байланысын тексеріп, қайталап көріңіз.</string>
+    <string name="revenuecatui_checkpoint_error_load">Бұл мазмұнды жүктеу мүмкін болмады. Кейінірек қайталап көріңіз.</string>
+    <string name="revenuecatui_checkpoint_error_store">Дүкенде мәселе туындады. Кейінірек қайталап көріңіз.</string>
+    <string name="revenuecatui_checkpoint_error_purchase_not_allowed">Бұл құрылғыда сатып алуға рұқсат жоқ.</string>
+    <string name="revenuecatui_checkpoint_error_product_unavailable">Бұл өнім қазір қолжетімді емес.</string>
+    <string name="revenuecatui_checkpoint_error_already_purchased">Бұл өнім сізде бұрыннан бар.</string>
+    <string name="revenuecatui_checkpoint_error_payment_pending">Төлеміңіз күтуде. Ол мақұлданған соң қол жеткізе аласыз.</string>
+    <string name="revenuecatui_checkpoint_error_generic">Бірдеңе дұрыс болмады. Қайталап көріңіз.</string>
+    <string name="revenuecatui_checkpoint_error_sync">Сатып алуларыңызды тексеру мүмкін болмады. Кейінірек қайталап көріңіз.</string>
+</resources>

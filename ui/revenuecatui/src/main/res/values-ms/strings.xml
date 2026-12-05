@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OK">okey</string>
+    <string name="loading">Memuatkan</string>
+    <string name="all_plans">Semua langganan</string>
+    <string name="privacy">Privasi</string>
+    <string name="privacy_policy">Dasar privasi</string>
+    <string name="restore">Pulihkan</string>
+    <string name="restore_purchases">Pulihkan pembelian</string>
+    <string name="terms">Syarat</string>
+    <string name="terms_and_conditions">Terma dan syarat</string>
+    <string name="annual">tahunan</string>
+    <string name="semester">6 Bulan</string>
+    <string name="quarter">3 bulan</string>
+    <string name="bimonthly">2 bulan</string>
+    <string name="monthly">Bulanan</string>
+    <string name="weekly">Setiap minggu</string>
+    <string name="lifetime">Seumur hidup</string>
+    <string name="package_discount">%1$d%% diskaun</string>
+    <string name="continue_cta">teruskan</string>
+    <string name="default_offer_details_with_intro_offer">Mulakan percubaan {{ sub_offer_duration }} anda, kemudian {{ total_price_and_per_month }}.</string>
+    <string name="no_browser_cannot_open_link">Tiada pelayar dipasang. Pautan tidak dapat dibuka.</string>
+    <string name="cannot_open_link">Pautan tidak sah. Tidak dapat dibuka.</string>
+    <string name="revenuecatui_purchase">Beli</string>
+    <string name="revenuecatui_restore_purchases">@string/restore_purchases</string>
+    <string name="revenuecatui_preview_workflow_load_error">Aliran kerja pratonton tidak dapat dimuatkan. Sila cuba lagi.</string>
+    <string name="revenuecatui_checkpoint_error_network">Tidak dapat menyambung. Semak sambungan internet anda dan cuba lagi.</string>
+    <string name="revenuecatui_checkpoint_error_load">Kandungan ini tidak dapat dimuatkan. Sila cuba lagi kemudian.</string>
+    <string name="revenuecatui_checkpoint_error_store">Terdapat masalah dengan gedung. Sila cuba lagi kemudian.</string>
+    <string name="revenuecatui_checkpoint_error_purchase_not_allowed">Pembelian tidak dibenarkan pada peranti ini.</string>
+    <string name="revenuecatui_checkpoint_error_product_unavailable">Produk ini tidak tersedia buat masa ini.</string>
+    <string name="revenuecatui_checkpoint_error_already_purchased">Anda sudah memiliki produk ini.</string>
+    <string name="revenuecatui_checkpoint_error_payment_pending">Pembayaran anda belum selesai. Anda akan mendapat akses setelah ia diluluskan.</string>
+    <string name="revenuecatui_checkpoint_error_generic">Sesuatu telah berlaku. Sila cuba lagi.</string>
+    <string name="revenuecatui_checkpoint_error_sync">Pembelian anda tidak dapat disahkan. Sila cuba lagi kemudian.</string>
+</resources>

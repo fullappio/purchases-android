@@ -1,0 +1,15 @@
+{
+  "note": "Fork of RevenueCat's MIT SDK, maintained by FullRevenue (https://github.com/fullappio/fullrevenue), not affiliated with RevenueCat.",
+  "pipeline": "https://github.com/fullappio/fullrevenue/tree/main/scripts/forks",
+  "rules": "scripts/forks/rules/purchases-android.json",
+  "rulesSha256": "ea5d2a251aa790da70a40b29afb95452ab4bf2904c0af1be2ade5118f34a77b8",
+  "upstream": {
+    "repo": "https://github.com/RevenueCat/purchases-android",
+    "mergeBase": null
+  },
+  "apiHost": "https://up.vocostar.com",
+  "signingPublicKey": "BV5ZcomVqOAyW2IczQw/M3JI7zs9tvMb5vKiY1f6uWE=",
+  "publishes": [
+    "Static Maven repository https://maven.fullapp.io (Cloudflare R2 bucket fullrevenue-maven): io.fullapp.fullrevenue:purchases, purchases-ui, purchases-store-amazon, purchases-store-galaxy, purchases-bom, … (same artifact ids, versions <upstream>-fullrevenue; Kotlin packages stay com.revenuecat.purchases.*)"
+  ]
+}

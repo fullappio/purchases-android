@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OK">OK</string>
+    <string name="loading">Laden</string>
+    <string name="all_plans">Alle abonnementen</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_policy">Privacybeleid</string>
+    <string name="restore">Herstellen</string>
+    <string name="restore_purchases">Herstel aankopen</string>
+    <string name="terms">Voorwaarden</string>
+    <string name="terms_and_conditions">Voorwaarden</string>
+    <string name="annual">Jaarlijks</string>
+    <string name="semester">6 maanden</string>
+    <string name="quarter">3 maanden</string>
+    <string name="bimonthly">2 maand</string>
+    <string name="monthly">Maandelijks</string>
+    <string name="weekly">Wekelijks</string>
+    <string name="lifetime">Levenslang</string>
+    <string name="package_discount">%1$d%% korting</string>
+    <string name="continue_cta">Doorgaan</string>
+    <string name="default_offer_details_with_intro_offer">Start uw proefperiode van {{ sub_offer_duration }} en daarna {{ total_price_and_per_month }}.</string>
+    <string name="no_browser_cannot_open_link">Geen browser geïnstalleerd. Link kon niet worden geopend.</string>
+    <string name="cannot_open_link">Ongeldige link. Kon niet worden geopend.</string>
+    <string name="revenuecatui_purchase">Kopen</string>
+    <string name="revenuecatui_restore_purchases">@string/restore_purchases</string>
+    <string name="revenuecatui_preview_workflow_load_error">De previewworkflow kon niet worden geladen. Probeer het opnieuw.</string>
+    <string name="revenuecatui_checkpoint_error_network">Kan geen verbinding maken. Controleer je internetverbinding en probeer het opnieuw.</string>
+    <string name="revenuecatui_checkpoint_error_load">Deze inhoud kon niet worden geladen. Probeer het later opnieuw.</string>
+    <string name="revenuecatui_checkpoint_error_store">Er is een probleem met de store. Probeer het later opnieuw.</string>
+    <string name="revenuecatui_checkpoint_error_purchase_not_allowed">Aankopen zijn niet toegestaan op dit apparaat.</string>
+    <string name="revenuecatui_checkpoint_error_product_unavailable">Dit product is momenteel niet beschikbaar.</string>
+    <string name="revenuecatui_checkpoint_error_already_purchased">Je hebt dit product al.</string>
+    <string name="revenuecatui_checkpoint_error_payment_pending">Je betaling is in behandeling. Je krijgt toegang zodra deze is goedgekeurd.</string>
+    <string name="revenuecatui_checkpoint_error_generic">Er is iets misgegaan. Probeer het opnieuw.</string>
+    <string name="revenuecatui_checkpoint_error_sync">Je aankopen konden niet worden geverifieerd. Probeer het later opnieuw.</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OK">OK</string>
+    <string name="loading">Cargando</string>
+    <string name="restore_purchases">Restaurar las compras</string>
+    <string name="restore">Restaurar</string>
+    <string name="terms_and_conditions">Términos y condiciones</string>
+    <string name="terms">Términos</string>
+    <string name="privacy_policy">Política de privacidad</string>
+    <string name="privacy">Privacidad</string>
+    <string name="continue_cta">Continuar</string>
+    <string name="default_offer_details_with_intro_offer">{{ sub_offer_duration }} gratis y luego {{ total_price_and_per_month }}.</string>
+    <string name="package_discount">%1$d%% de descuento</string>
+    <string name="all_plans">Todas las suscripciones</string>
+    <string name="annual">Anual</string>
+    <string name="semester">6 meses</string>
+    <string name="quarter">3 meses</string>
+    <string name="bimonthly">2 meses</string>
+    <string name="monthly">Mensual</string>
+    <string name="weekly">Semanalmente</string>
+    <string name="lifetime">Toda la vida</string>
+    <string name="no_browser_cannot_open_link">No hay navegador instalado. No se pudo abrir el enlace.</string>
+    <string name="cannot_open_link">Enlace inválido. No se pudo abrir.</string>
+    <string name="revenuecatui_purchase">Comprar</string>
+    <string name="revenuecatui_restore_purchases">@string/restore_purchases</string>
+    <string name="revenuecatui_preview_workflow_load_error">No se pudo cargar el flujo de trabajo de vista previa. Inténtalo de nuevo.</string>
+    <string name="revenuecatui_checkpoint_error_network">No se pudo conectar. Comprueba tu conexión a internet e inténtalo de nuevo.</string>
+    <string name="revenuecatui_checkpoint_error_load">No se pudo cargar este contenido. Inténtalo de nuevo más tarde.</string>
+    <string name="revenuecatui_checkpoint_error_store">Hubo un problema con la tienda. Inténtalo de nuevo más tarde.</string>
+    <string name="revenuecatui_checkpoint_error_purchase_not_allowed">Las compras no están permitidas en este dispositivo.</string>
+    <string name="revenuecatui_checkpoint_error_product_unavailable">Este producto no está disponible en este momento.</string>
+    <string name="revenuecatui_checkpoint_error_already_purchased">Ya tienes este producto.</string>
+    <string name="revenuecatui_checkpoint_error_payment_pending">Tu pago está pendiente. Tendrás acceso cuando se apruebe.</string>
+    <string name="revenuecatui_checkpoint_error_generic">Algo salió mal. Inténtalo de nuevo.</string>
+    <string name="revenuecatui_checkpoint_error_sync">No se pudieron verificar tus compras. Inténtalo de nuevo más tarde.</string>
+</resources>

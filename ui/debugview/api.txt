@@ -1,0 +1,13 @@
+// Signature format: 4.0
+package com.revenuecat.purchases.ui.debugview {
+
+  public final class DebugRevenueCatBottomSheetKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void DebugRevenueCatBottomSheet(kotlin.jvm.functions.Function1<com.revenuecat.purchases.models.StoreTransaction,kotlin.Unit> onPurchaseCompleted, kotlin.jvm.functions.Function1<com.revenuecat.purchases.PurchasesTransactionException,kotlin.Unit> onPurchaseErrored, optional boolean isVisible, optional kotlin.jvm.functions.Function0<kotlin.Unit>? onDismissCallback);
+  }
+
+  public final class DebugRevenueCatScreenKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void DebugRevenueCatScreen(kotlin.jvm.functions.Function1<com.revenuecat.purchases.models.StoreTransaction,kotlin.Unit> onPurchaseCompleted, kotlin.jvm.functions.Function1<com.revenuecat.purchases.PurchasesTransactionException,kotlin.Unit> onPurchaseErrored);
+  }
+
+}
+

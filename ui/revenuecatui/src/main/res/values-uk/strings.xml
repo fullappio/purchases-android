@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OK">в порядку</string>
+    <string name="loading">Завантаження</string>
+    <string name="all_plans">Всі підписки</string>
+    <string name="privacy">Конфіденційність</string>
+    <string name="privacy_policy">Політика конфіденційності</string>
+    <string name="restore">Відновлення</string>
+    <string name="restore_purchases">Відновити покупки</string>
+    <string name="terms">Терміни</string>
+    <string name="terms_and_conditions">Правила та умови</string>
+    <string name="annual">Річний</string>
+    <string name="semester">6 місяців</string>
+    <string name="quarter">3 місяці</string>
+    <string name="bimonthly">2 місяці</string>
+    <string name="monthly">Щомісяця</string>
+    <string name="weekly">Щотижня</string>
+    <string name="lifetime">Час життя</string>
+    <string name="package_discount">Знижка %1$d%%</string>
+    <string name="continue_cta">Продовжити</string>
+    <string name="default_offer_details_with_intro_offer">Розпочніть {{ sub_offer_duration }} пробний період, а потім {{ total_price_and_per_month }}.</string>
+    <string name="no_browser_cannot_open_link">Браузер не встановлено. Посилання не вдалося відкрити.</string>
+    <string name="cannot_open_link">Недійсне посилання. Не вдалося відкрити.</string>
+    <string name="revenuecatui_purchase">Купити</string>
+    <string name="revenuecatui_restore_purchases">@string/restore_purchases</string>
+    <string name="revenuecatui_preview_workflow_load_error">Не вдалося завантажити робочий процес попереднього перегляду. Спробуйте ще раз.</string>
+    <string name="revenuecatui_checkpoint_error_network">Не вдалося підключитися. Перевірте підключення до інтернету та спробуйте ще раз.</string>
+    <string name="revenuecatui_checkpoint_error_load">Не вдалося завантажити цей вміст. Будь ласка, спробуйте пізніше.</string>
+    <string name="revenuecatui_checkpoint_error_store">Виникла проблема з магазином. Будь ласка, спробуйте пізніше.</string>
+    <string name="revenuecatui_checkpoint_error_purchase_not_allowed">Покупки на цьому пристрої заборонені.</string>
+    <string name="revenuecatui_checkpoint_error_product_unavailable">Цей продукт зараз недоступний.</string>
+    <string name="revenuecatui_checkpoint_error_already_purchased">У вас уже є цей продукт.</string>
+    <string name="revenuecatui_checkpoint_error_payment_pending">Ваш платіж очікує на обробку. Ви отримаєте доступ після його підтвердження.</string>
+    <string name="revenuecatui_checkpoint_error_generic">Щось пішло не так. Будь ласка, спробуйте ще раз.</string>
+    <string name="revenuecatui_checkpoint_error_sync">Не вдалося перевірити ваші покупки. Будь ласка, спробуйте пізніше.</string>
+</resources>

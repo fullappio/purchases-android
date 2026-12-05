@@ -1,0 +1,1138 @@
+# This file contains the fastlane.tools configuration
+# You can find the documentation at https://docs.fastlane.tools
+#
+# For a list of all available actions, check out
+#
+#     https://docs.fastlane.tools/actions
+#
+# For a list of all available plugins, check out
+#
+#     https://docs.fastlane.tools/plugins/available-plugins
+#
+
+require "cgi"
+
+# Uncomment the line if you want fastlane to automatically update itself
+# update_fastlane
+
+files_with_version_number = {
+  './purchases/src/main/kotlin/com/revenuecat/purchases/common/Config.kt' => ['frameworkVersion = "{x}"'],
+  './.circleci/config.yml' => ['aws s3 sync ~/project/docs/{x} s3://purchases-docs/android/{x} --delete'],
+  './gradle.properties' => ['VERSION_NAME={x}'],
+  './.version' => ['{x}'],
+  './examples/MagicWeather/gradle/libs.versions.toml' => ['purchases = "{x}"'],
+  './examples/MagicWeatherCompose/gradle/libs.versions.toml' => ['purchases = "{x}"'],
+  './examples/CustomEntitlementComputationSample/gradle/libs.versions.toml' => ['purchases = "{x}"'],
+  './test-apps/sdksizetesting/gradle/libs.versions.toml' => ['purchases = "{x}"'],
+}
+files_to_update_on_latest_stable_releases = {
+  './examples/SampleCat/gradle/libs.versions.toml' => ['revenueCat = "{x}"'],
+  './docs/index.html' => ['url=https://sdk.revenuecat.com/android/{x}/index.html'],
+}
+
+internal_repo_name = 'purchases-android_internal'
+public_repo_name = 'purchases-android'
+changelog_latest_path = './CHANGELOG.latest.md'
+changelog_path = './CHANGELOG.md'
+sentry_org_slug = 'revenuecat'
+sentry_project_slug = 'purchases-android'
+sdk_size_analysis_apk_output_dir = File.expand_path('../test-apps/sdksizetesting/app/build/outputs/apk/release', __dir__)
+
+default_platform(:android)
+
+# Hack to work around a Fastlane quirk where plugin actions are run from the parent of the current working directory.
+# We switch to the first subdirectory, then run the action. The action will run from the parent of the subdirectory, which is
+# our actual current working directory.
+# This is only needed when our current working directory is not the ./fastlane directory.
+# https://docs.fastlane.tools/advanced/fastlane/#directory-behavior
+def run_plugin_action_in_current_directory(&block)
+  first_subdirectory = Dir["*/"].first
+  if first_subdirectory.nil?
+    block.call
+  else
+    Dir.chdir(first_subdirectory.chomp("/"), &block)
+  end
+end
+
+platform :android do
+  desc "Build the SDK update test apps"
+  lane :build_sdk_update_test_apps do |options|
+    base_path = File.expand_path("..", Dir.pwd)
+    output_dir = File.expand_path(options[:output_dir] || "build/sdk_update_tests", base_path)
+    local_version = File.read("#{base_path}/.version").strip
+    release_version = options[:release_version] || get_latest_release_before_version(
+      repo_name: "purchases-android",
+      version: local_version
+    )
+    FileUtils.rm_rf(output_dir)
+    { "release" => release_version, "local" => local_version }.each do |name, sdk_version|
+      gradle(
+        task: ":test-apps:sdkupdatetester:assembleDebug",
+        project_dir: base_path,
+        properties: name == "release" ? { "SDK_UPDATE_TESTER_RELEASE_VERSION" => sdk_version } : {},
+        flags: "--no-daemon --parallel"
+      )
+      FileUtils.mkdir_p("#{output_dir}/#{name}")
+      apk_path = "#{base_path}/test-apps/sdkupdatetester/build/outputs/apk/debug/sdkupdatetester-debug.apk"
+      FileUtils.cp(apk_path, "#{output_dir}/#{name}/SDKUpdateTester.apk")
+      File.write("#{output_dir}/#{name}/version.txt", sdk_version)
+    end
+    UI.success("SDK update test apps available in #{output_dir}")
+  end
+
+  desc "Run an SDK update Maestro test case"
+  lane :run_sdk_update_test do |options|
+    test_case = options[:test_case] || UI.user_error!("test_case is required")
+    unless %w[anonymous_user logged_in_user].include?(test_case)
+      UI.user_error!("test_case must be anonymous_user or logged_in_user")
+    end
+    base_path = File.expand_path("..", Dir.pwd)
+    apps_dir = File.expand_path(options[:apps_dir] || "build/sdk_update_tests", base_path)
+    flows_dir = "#{base_path}/maestro/sdk_update_tests/#{test_case}"
+    app = lambda do |name|
+      version_path = "#{apps_dir}/#{name}/version.txt"
+      UI.user_error!("#{version_path} not found. Run build_sdk_update_test_apps first.") unless File.exist?(version_path)
+      { app_path: "#{apps_dir}/#{name}/SDKUpdateTester.apk", sdk_version: File.read(version_path).strip }
+    end
+    run_sdk_update_maestro_test(
+      platform: "android",
+      app_id: "com.revenuecat.SDKUpdateTester",
+      steps: [
+        app.call("release").merge(flow: "#{flows_dir}/before_update.yaml"),
+        app.call("local").merge(flow: "#{flows_dir}/after_update.yaml")
+      ],
+      output_dir: File.expand_path(options[:output_dir] || "fastlane/test_output/sdk_update_tests/#{test_case}", base_path),
+      max_attempts: Integer(options.fetch(:max_attempts, 3))
+    )
+  end
+
+  desc "Fetch integration test secrets from 1Password and write them to local.properties"
+  desc "Requires the 1Password CLI (op) to be installed and signed in"
+  lane :setup_local_properties do
+    op_vault = "Mobile"
+    op_item = "Purchases Android SDK local.properties"
+    local_props_path = File.join(Dir.pwd, '..', 'local.properties')
+
+    # All fields to fetch from 1Password and write to local.properties
+    fields = %w[
+      PAYWALL_TESTER_API_KEY_A
+      PURCHASE_TESTER_API_KEY
+      MAESTRO_TEST_STORE_API_KEY
+      BACKEND_INTEGRATION_API_KEY
+      BACKEND_INTEGRATION_LOAD_SHEDDER_API_KEY
+      REVENUECAT_API_KEY
+      GOOGLE_PURCHASE_TOKEN
+      PRODUCT_ID_TO_PURCHASE
+      BASE_PLAN_ID_TO_PURCHASE
+      ACTIVE_ENTITLEMENT_IDS_TO_VERIFY
+      LOAD_SHEDDER_REVENUECAT_API_KEY
+      LOAD_SHEDDER_GOOGLE_PURCHASE_TOKEN
+      LOAD_SHEDDER_PRODUCT_ID_TO_PURCHASE
+      LOAD_SHEDDER_BASE_PLAN_ID_TO_PURCHASE
+      LOAD_SHEDDER_ACTIVE_ENTITLEMENT_IDS_TO_VERIFY
+      CUSTOM_ENTITLEMENT_COMPUTATION_REVENUECAT_API_KEY
+      CUSTOM_ENTITLEMENT_COMPUTATION_GOOGLE_PURCHASE_TOKEN
+      CUSTOM_ENTITLEMENT_COMPUTATION_PRODUCT_ID_TO_PURCHASE
+      CUSTOM_ENTITLEMENT_COMPUTATION_BASE_PLAN_ID_TO_PURCHASE
+      CUSTOM_ENTITLEMENT_COMPUTATION_ACTIVE_ENTITLEMENT_IDS_TO_VERIFY
+    ]
+
+    # Check that the 1Password CLI is installed
+    unless system('which op > /dev/null 2>&1')
+      UI.user_error!(
+        "1Password CLI (op) is not installed.\n" \
+        "Install it with: brew install 1password-cli\n" \
+        "More info: https://developer.1password.com/docs/cli/get-started/"
+      )
+    end
+
+    # Check that the user is signed in
+    unless system('op account list > /dev/null 2>&1')
+      UI.user_error!(
+        "Not signed in to 1Password CLI.\n" \
+        "Sign in with: op signin"
+      )
+    end
+
+    UI.message("Fetching secrets from 1Password item '#{op_item}' in vault '#{op_vault}'...")
+
+    # Read existing local.properties to preserve non-secret entries (e.g. sdk.dir)
+    existing_lines = []
+    existing_keys = {}
+    if File.exist?(local_props_path)
+      existing_lines = File.readlines(local_props_path)
+      existing_lines.each do |line|
+        stripped = line.strip
+        next if stripped.empty? || stripped.start_with?('#')
+        key, = stripped.split('=', 2)
+        existing_keys[key] = true
+      end
+    end
+
+    # Fetch all fields from 1Password in a single call
+    field_labels = fields.map { |f| "label=#{f}" }.join(',')
+    json_output = `op item get "#{op_item}" --vault "#{op_vault}" --fields "#{field_labels}" --format json 2>&1`
+    unless $?.success?
+      UI.user_error!("Failed to fetch secrets from 1Password. Make sure the 'op' CLI is installed and you are signed in.\n#{json_output}")
+    end
+
+    fetched_fields = JSON.parse(json_output)
+    secrets = {}
+    fetched_fields.each do |field|
+      secrets[field['label']] = field['value'] || ''
+    end
+
+    # Build new local.properties content
+    # If an existing value differs from 1Password, comment out the old line and add the new one
+    updated_count = 0
+    commented_count = 0
+    new_lines = existing_lines.flat_map do |line|
+      stripped = line.strip
+      if stripped.empty? || stripped.start_with?('#')
+        [line]
+      else
+        key, old_value = stripped.split('=', 2)
+        if secrets.key?(key)
+          new_value = secrets.delete(key)
+          updated_count += 1
+          if old_value == new_value
+            [line]
+          else
+            commented_count += 1
+            [
+              "# Previous value (replaced by setup_local_properties):\n",
+              "# #{stripped}\n",
+              "#{key}=#{new_value}\n",
+            ]
+          end
+        else
+          [line]
+        end
+      end
+    end
+
+    # Append any new secrets that weren't already in the file
+    unless secrets.empty?
+      new_lines << "\n" unless new_lines.last&.strip&.empty?
+      new_lines << "# Added by setup_local_properties from 1Password\n"
+      secrets.each do |key, value|
+        new_lines << "#{key}=#{value}\n"
+      end
+    end
+
+    File.write(local_props_path, new_lines.join)
+    added_count = fields.length - updated_count
+    UI.success("local.properties updated: #{updated_count} updated (#{commented_count} had different values), #{added_count} added")
+  end
+
+  desc "Runs all the tests"
+  lane :test do
+    gradle(task: "test")
+  end
+
+  desc "Setup development environment"
+  lane :setup_dev do |options|
+    pre_commit_link = "../.git/hooks/pre-commit"
+    if File.exist?(pre_commit_link) || File.symlink?(pre_commit_link)
+      UI.message("pre-commit script already linked ✅")
+    else
+      UI.message("Linking pre-commit script 🔗")
+      Dir.chdir("..") do
+        sh("ln -s -f ../../scripts/pre-commit.sh .git/hooks/pre-commit")
+      end
+    end
+  end
+
+  desc "Emerge snapshot tests"
+  lane :emerge_purchases_ui_snapshot_tests do
+    gradle(task: ":test-apps:testpurchasesuiandroidcompatibility:emergeUploadSnapshotBundleDebug")
+  end
+
+  desc "Build SDK size app and upload it to Emerge and Sentry"
+  lane :sdk_size_tests do
+    gradle(task: "publishToMavenLocal")
+    Dir.chdir("../test-apps/sdksizetesting/app") do
+      # Keep Emerge enabled during the migration. This task produces the APK
+      # that Sentry uploads below, so both services analyze the same file.
+      gradle(task: "emergeUploadReleaseApk")
+    end
+
+    release_apks = Dir.glob(File.join(sdk_size_analysis_apk_output_dir, '*.apk')).sort
+    unless release_apks.one?
+      UI.user_error!(
+        "Expected one SDK size-analysis APK in '#{sdk_size_analysis_apk_output_dir}', found #{release_apks.count}",
+      )
+    end
+
+    sentry_upload_build(
+      sentry_ci_metadata(
+        org_slug: sentry_org_slug,
+        project_slug: sentry_project_slug
+      ).merge(
+        apk_path: release_apks.first,
+        build_configuration: 'Release'
+      )
+    )
+  end
+
+  desc "Replaces version numbers, updates changelog and creates PR"
+  lane :bump do |options|
+    bump_version_update_changelog_create_pr(
+      current_version: current_version_number,
+      changelog_latest_path: changelog_latest_path,
+      changelog_path: changelog_path,
+      files_to_update: files_with_version_number,
+      files_to_update_on_latest_stable_releases: files_to_update_on_latest_stable_releases,
+      repo_name: internal_repo_name,
+      github_rate_limit: options[:github_rate_limit],
+      editor: options[:editor],
+      next_version: options[:next_version],
+      automatic_release: options[:automatic_release],
+      is_prerelease: options[:is_prerelease],
+      omit_pr_references_in_changelog_files: true
+    )
+  end
+
+  desc "Automatically bumps version, replaces version numbers, updates changelog and creates PR"
+  lane :automatic_bump do |options|
+    next_version, type_of_bump = determine_next_version_using_labels(
+      repo_name: internal_repo_name,
+      github_rate_limit: options[:github_rate_limit]
+    )
+    options[:next_version] = next_version
+    options[:automatic_release] = true
+    if type_of_bump == :skip
+      UI.message('Skipping automatic bump since the next version doesn\'t include public facing changes')
+      next
+    end
+    if type_of_bump == :major
+      UI.message('Skipping automatic bump since the next version is a major release')
+      next
+    end
+    bump(options)
+  end
+
+  desc "Open a hotfix release PR that patches an older release with a PR merged into main. Usage: fastlane android hotfix pr:1234 version:9.16.0"
+  lane :hotfix do |options|
+    create_hotfix(
+      pr_number: options[:pr],
+      version: options[:version],
+      changelog_latest_path: changelog_latest_path,
+      changelog_path: changelog_path,
+      files_to_update: files_with_version_number,
+      files_to_update_on_latest_stable_releases: files_to_update_on_latest_stable_releases,
+      repo_name: internal_repo_name,
+      omit_pr_references_in_changelog_files: true,
+      dry_run: options[:dry_run]
+    )
+  end
+
+  desc "Creates github release"
+  lane :github_release do |options|
+    release_version = options[:version]
+    create_github_release(
+      version: release_version,
+      repo_name: public_repo_name,
+      github_api_token: ENV["GITHUB_TOKEN"],
+      changelog_latest_path: changelog_latest_path
+    )
+  end
+
+  desc "Upload and close a release"
+  lane :deploy do |options|
+    version = current_version_number
+    ENV["ORG_GRADLE_PROJECT_signingInMemoryKey"] = ENV["SIGNING_GPG_IN_MEMORY"]
+    ENV["ORG_GRADLE_PROJECT_signingInMemoryKeyPassword"] = ENV["GPG_SIGNING_KEY_PW_NEW"]
+    ENV["ORG_GRADLE_PROJECT_mavenCentralUsername"] = ENV["MAVEN_CENTRAL_PORTAL_USERNAME"]
+    ENV["ORG_GRADLE_PROJECT_mavenCentralPassword"] = ENV["MAVEN_CENTRAL_PORTAL_PASSWORD"]
+    gradle_properties = {
+      "RELEASE_SIGNING_ENABLED" => true
+    }
+    UI.verbose("Deploying #{version}")
+    gradle(
+      tasks: [
+        # --no-build-cache: always build released artifacts fresh (see deploy_specific_package).
+        "publish --no-daemon --no-parallel --no-build-cache"
+      ],
+      properties: gradle_properties
+    )
+
+    UI.verbose("Deploying Custom Entitlements Computation version")
+    deploy_specific_package(
+      "customEntitlementComputationRelease",
+      "purchases-custom-entitlement-computation",
+      "purchases",
+      gradle_properties
+    )
+
+    UI.verbose("Deploying Debug view version")
+    deploy_specific_package(
+      "defaultsDebug",
+      "purchases-debug-view",
+      "ui:debugview",
+      gradle_properties
+    )
+
+    github_release(version: version) unless is_snapshot_version?(version)
+  end
+
+  def deploy_specific_package(variant, artifact_id, module_to_deploy, gradle_properties)
+    gradle_properties["ANDROID_VARIANT_TO_PUBLISH"] = variant
+    gradle_properties["POM_ARTIFACT_ID"] = artifact_id
+
+    command = module_to_deploy == nil ? "publish" : "#{module_to_deploy}:publish"
+    gradle(
+      tasks: [
+        # --no-build-cache: always build released artifacts fresh, even though the
+        # build cache is enabled globally. Cheap insurance for an infrequent build.
+        "#{command} --no-daemon --no-parallel --no-build-cache"
+      ],
+      properties: gradle_properties
+    )
+  end
+
+  desc "Upload a snapshot release"
+  lane :deploy_snapshot do |options|
+    version = current_version_number
+    deploy if is_snapshot_version?(version)
+  end
+
+  desc "Creates PR changing version to next minor adding a -SNAPSHOT suffix"
+  lane :prepare_next_version do |options|
+    create_next_snapshot_version(
+      current_version: current_version_number,
+      repo_name: internal_repo_name,
+      github_pr_token: ENV["GITHUB_PULL_REQUEST_API_TOKEN"],
+      files_to_update: files_with_version_number
+    )
+  end
+
+  desc "Tag current branch with current version number"
+  lane :tag_current_branch do |options|
+    version_number = current_version_number
+    check_no_git_tag_exists(version_number)
+
+    add_git_tag(tag: version_number)
+    push_git_tags(tag: version_number)
+  end
+
+  desc "Build app bundle"
+  lane :build_bundle do |options|
+    build_task = options[:build_task] || UI.user_error!('Missing build_task')
+    env_prefix = options[:env_prefix] || UI.user_error!('Missing env_prefix')
+    gradle_properties_prefix = options[:gradle_properties_prefix] || UI.user_error!('Missing gradle_properties_prefix')
+    extra_properties = options[:extra_properties] || {}
+
+    # Play rejects a version code below one it already has, and these apps were uploaded with the public
+    # CircleCI project's build numbers, which reached 435153.
+    build_number = (Integer(ENV['CIRCLE_BUILD_NUM'] || UI.user_error!('Could not find CircleCI build number.')) + 500_000).to_s
+    version_name = current_version_number
+    ENV["ORG_GRADLE_PROJECT_releaseKeyAlias"] = ENV["#{env_prefix}_RELEASE_KEY_ALIAS"] || UI.user_error!("Release key alias not found for #{build_task}")
+    ENV["ORG_GRADLE_PROJECT_releaseKeyPassword"] = ENV["#{env_prefix}_RELEASE_KEY_PASSWORD"] || UI.user_error!("Release key password not found for #{build_task}")
+    ENV["ORG_GRADLE_PROJECT_releaseKeystorePassword"] = ENV["#{env_prefix}_RELEASE_KEYSTORE_PASSWORD"] || UI.user_error!("Release keystore password not found for #{build_task}")
+
+    gradle(
+      task: build_task,
+      build_type: 'Release',
+      print_command: false,
+      properties: {
+        "#{gradle_properties_prefix}VersionCode": build_number,
+        "#{gradle_properties_prefix}VersionName": version_name
+      }.merge(extra_properties)  
+    )
+  end
+
+  desc "Build purchase tester app bundle"
+  lane :build_purchase_tester_bundle do
+    build_bundle(
+      build_task: 'examples:purchase-tester:bundle',
+      env_prefix: 'PURCHASE_TESTER',
+      extra_properties: {
+        purchaseTesterSupportedStores: 'google'
+      },
+      gradle_properties_prefix: 'purchaseTester'
+    )
+  end
+
+  desc "Build paywall tester app bundle"
+  lane :build_paywall_tester_bundle do
+    build_bundle(
+      build_task: 'examples:paywall-tester:bundle',
+      env_prefix: 'PAYWALL_TESTER',
+      gradle_properties_prefix: 'paywallTester',
+      extra_properties: {
+        "PAYWALL_TESTER_API_KEY_A" => ENV['PAYWALLS_V2_ALPHA_API_KEY'] || '',
+        "PAYWALL_TESTER_API_KEY_B" => ENV['PAYWALLS_V2_TEMPLATE_REPO_API_KEY'] || '',
+        "PAYWALL_TESTER_API_KEY_A_LABEL" => "Paywalls V2 Alpha",
+        "PAYWALL_TESTER_API_KEY_B_LABEL" => "Official Paywalls V2 Template Repo",
+      }
+    )
+  end
+
+  desc "Build RCT tester app bundle"
+  lane :build_rct_tester_bundle do
+    build_bundle(
+      build_task: 'examples:rcttester:bundle',
+      env_prefix: 'RCT_TESTER',
+      gradle_properties_prefix: 'rcTester'
+    )
+  end
+
+  desc "Publish RCT tester to the specified track on Google Play"
+  lane :publish_rct_tester do |options|
+    options[:package_name] = 'com.revenuecat.rcttester'
+    publish_to_track(options)
+  end
+
+  desc "Run backend integration tests"
+  lane :run_backend_integration_tests do |options|
+    UI.user_error!("REVENUECAT_API_KEY environment variable is not set") if ENV['REVENUECAT_API_KEY'].to_s.empty?
+    UI.user_error!("LOAD_SHEDDER_REVENUECAT_API_KEY environment variable is not set") if ENV['LOAD_SHEDDER_REVENUECAT_API_KEY'].to_s.empty?
+    export_gradle_project_properties(
+      "BACKEND_INTEGRATION_API_KEY" => ENV['REVENUECAT_API_KEY'],
+      "BACKEND_INTEGRATION_LOAD_SHEDDER_API_KEY" => ENV['LOAD_SHEDDER_REVENUECAT_API_KEY']
+    )
+
+    gradle(
+      task: ':purchases:testDefaultsDebugUnitTest',
+      flags: '--tests "com.revenuecat.purchases.backend_integration_tests.*"',
+      properties: { "minSdkVersion" => 23 }
+    )
+  end
+
+  desc "Build and run purchases module integration tests on emulator"
+  desc "Accepts a backend_environment parameter: 'production', 'load_shedder_us_east_1', 'load_shedder_us_east_2'"
+  lane :run_purchases_integration_tests do |options|
+    backend_environment = options[:backend_environment] || UI.user_error!("Missing backend_environment parameter. Provide 'production', 'load_shedder_us_east_1', or 'load_shedder_us_east_2'")
+
+    unless ['production', 'load_shedder_us_east_1', 'load_shedder_us_east_2'].include?(backend_environment)
+      UI.user_error!("Invalid backend_environment parameter. Must be 'production', 'load_shedder_us_east_1' or 'load_shedder_us_east_2'")
+    end
+
+    # Map backend_environment to package filter and Gradle properties
+    package_filter = case backend_environment
+                     when 'production'
+                       'com.revenuecat.purchases.integration.production'
+                     when 'load_shedder_us_east_1'
+                       'com.revenuecat.purchases.integration.loadshedder.useast1'
+                     when 'load_shedder_us_east_2'
+                       'com.revenuecat.purchases.integration.loadshedder.useast2'
+                     end
+
+    if backend_environment == 'production'
+      test_properties = purchases_production_test_properties
+    else # loadshedder
+      test_properties = purchases_load_shedder_test_properties
+    end
+    export_gradle_project_properties(test_properties)
+
+    max_retries = 3
+    success = false
+    last_exception = nil
+
+    (1..max_retries).each do |attempt|
+      begin
+        UI.message("Attempt #{attempt} of #{max_retries}")
+
+        gradle(
+          task: ":purchases:connectedDefaultsReleaseAndroidTest",
+          properties: { "testBuildType" => "release", "minSdkVersion" => 23, "TEST_PACKAGE_FILTER" => package_filter }
+        )
+
+        success = true
+        last_exception = nil
+        break
+      rescue => exception
+        last_exception = exception
+        UI.error("Attempt #{attempt} failed: #{exception.message}")
+
+        if attempt < max_retries
+          UI.message("Retrying...")
+        else
+          UI.error("All #{max_retries} attempts failed")
+        end
+      end
+    end
+
+    if options[:notify_slack]&.to_s == 'true'
+      slack_backend_integration_test_results(
+        platform: "Android",
+        environment: backend_environment,
+        success: success,
+        notify_success_only_on_recovery: true
+      )
+    end
+    ping_heartbeat_monitor(url: ENV['HEARTBEAT_MONITOR_URL_BACKEND_INTEGRATION_TESTS'])
+    if last_exception
+      raise last_exception
+    end
+  end
+
+  desc "Build and run purchases module custom entitlement computation integration tests on emulator"
+  lane :run_custom_entitlement_computation_integration_tests do |options|
+    test_properties = {
+      "CUSTOM_ENTITLEMENT_COMPUTATION_REVENUECAT_API_KEY" => ENV['CUSTOM_ENTITLEMENT_COMPUTATION_REVENUECAT_API_KEY'],
+      "CUSTOM_ENTITLEMENT_COMPUTATION_GOOGLE_PURCHASE_TOKEN" => ENV['CUSTOM_ENTITLEMENT_COMPUTATION_GOOGLE_PURCHASE_TOKEN'],
+      "CUSTOM_ENTITLEMENT_COMPUTATION_PRODUCT_ID_TO_PURCHASE" => ENV['CUSTOM_ENTITLEMENT_COMPUTATION_PRODUCT_ID_TO_PURCHASE'],
+      "CUSTOM_ENTITLEMENT_COMPUTATION_BASE_PLAN_ID_TO_PURCHASE" => ENV['CUSTOM_ENTITLEMENT_COMPUTATION_BASE_PLAN_ID_TO_PURCHASE'],
+      # We default to empty active entitlements since we are using an expired token for these integration tests.
+      # So no active entitlements will be returned by our servers.
+      "CUSTOM_ENTITLEMENT_COMPUTATION_ACTIVE_ENTITLEMENT_IDS_TO_VERIFY" =>
+        ENV['CUSTOM_ENTITLEMENT_COMPUTATION_ACTIVE_ENTITLEMENT_IDS_TO_VERIFY'] || '',
+    }
+
+    export_gradle_project_properties(test_properties)
+    gradle(
+      task: ":purchases:connectedCustomEntitlementComputationReleaseAndroidTest",
+      properties: { "testBuildType" => "release", "minSdkVersion" => 23 }
+    )
+  end
+
+  # Gradle reads ORG_GRADLE_PROJECT_<name> environment variables as project properties.
+  def export_gradle_project_properties(properties)
+    properties.each { |name, value| ENV["ORG_GRADLE_PROJECT_#{name}"] = value }
+  end
+
+  def purchases_production_test_properties
+    props = {
+      "REVENUECAT_API_KEY" => ENV['REVENUECAT_API_KEY'],
+      "GOOGLE_PURCHASE_TOKEN" => ENV['GOOGLE_PURCHASE_TOKEN'],
+      "PRODUCT_ID_TO_PURCHASE" => ENV['PRODUCT_ID_TO_PURCHASE'],
+      "BASE_PLAN_ID_TO_PURCHASE" => ENV['BASE_PLAN_ID_TO_PURCHASE'],
+      "ACTIVE_ENTITLEMENT_IDS_TO_VERIFY" =>
+        ENV['ACTIVE_ENTITLEMENT_IDS_TO_VERIFY'] || ENV['ACTIVE_ENTITLEMENTS_TO_VERIFY'] || '',
+    }
+    proxy_url = ENV['TEST_PROXY_URL']
+    props["TEST_PROXY_URL"] = proxy_url unless proxy_url.nil?
+    props
+  end
+
+  def purchases_load_shedder_test_properties
+    props = {
+      "LOAD_SHEDDER_REVENUECAT_API_KEY" => ENV['LOAD_SHEDDER_REVENUECAT_API_KEY'],
+      "LOAD_SHEDDER_GOOGLE_PURCHASE_TOKEN" => ENV['LOAD_SHEDDER_GOOGLE_PURCHASE_TOKEN'],
+      "LOAD_SHEDDER_PRODUCT_ID_TO_PURCHASE" => ENV['LOAD_SHEDDER_PRODUCT_ID_TO_PURCHASE'],
+      "LOAD_SHEDDER_BASE_PLAN_ID_TO_PURCHASE" => ENV['LOAD_SHEDDER_BASE_PLAN_ID_TO_PURCHASE'],
+      "LOAD_SHEDDER_ACTIVE_ENTITLEMENT_IDS_TO_VERIFY" =>
+        ENV['LOAD_SHEDDER_ACTIVE_ENTITLEMENT_IDS_TO_VERIFY'] || ENV['LOAD_SHEDDER_ACTIVE_ENTITLEMENTS_TO_VERIFY'] || '',
+    }
+    proxy_url = ENV['TEST_PROXY_URL']
+    props["TEST_PROXY_URL"] = proxy_url unless proxy_url.nil?
+    props
+  end
+
+  desc "Publish to Google Play"
+  lane :publish_to_track do |options|
+    package_name = options[:package_name] || UI.user_error!("Missing package_name parameter.")
+    track = options[:track] || UI.user_error!("Missing track parameter. Provide one of 'production', 'beta', 'alpha', or 'internal'")
+    json_key_data = ENV["PUBLISH_SERVICE_ACCOUNT_JSON_KEY_DATA"] || UI.user_error!("Missing JSON key data to publish #{package_name}.")
+    aab_path = options[:aab_path] || UI.user_error!("Missing aab_path parameter.")
+    
+    upload_to_play_store(
+      package_name: package_name,
+      track: track,
+      json_key_data: json_key_data,
+      aab: aab_path
+    )
+  end
+
+  desc "Publish purchase tester to test track in Play Console"
+  lane :publish_purchase_tester do |options|
+    options[:package_name] = 'com.revenuecat.purchases_sample'
+    options[:track] = 'alpha'
+    publish_to_track(options)
+  end
+  
+  desc "Publish paywall tester to the specified track on Google Play"
+  lane :publish_paywall_tester do |options|
+    options[:package_name] = 'com.revenuecat.paywall_tester'
+    publish_to_track(options)
+  end
+
+  desc "Builds a Magic Weather Compose APK"
+  lane :build_magic_weather_compose do |options|
+    project_dir = "examples/MagicWeatherCompose"
+    task = "assembleDebug"
+    gradle(
+      project_dir: project_dir,
+      task: task,
+    )
+  end
+
+  desc "Builds a Magic Weather Compose APK"
+  lane :build_custom_entitlement_computation_sample do |options|
+    project_dir = "examples/CustomEntitlementComputationSample"
+    task = "assembleDebug"
+    gradle(
+      project_dir: project_dir,
+      task: task,
+    )
+  end
+
+  desc "Builds an AdMob Integration Sample APK"
+  lane :build_admob_integration_sample do |options|
+    gradle(
+      task: ":examples:admob-sample:assembleDebug",
+    )
+  end
+
+  desc "Builds an AdMob Next-Gen Integration Sample APK"
+  lane :build_admob_next_gen_integration_sample do |options|
+    gradle(
+      task: ":examples:admob-next-gen-sample:assembleDebug",
+    )
+  end
+
+  desc <<-DESC
+Builds a Magic Weather APK and prompts for:
+* Gradle task
+* Amazon or Google API Key for RevenueCat
+* Version code
+* Version name
+* Amazon pem path (optional)
+* New application id (optional)
+DESC
+  lane :build_magic_weather do |options|
+    ensure_git_status_clean
+
+    begin
+      project_dir = "examples/MagicWeather"
+
+      tasks = [
+        "assembleAmazonDebug", 
+        "assembleAmazonRelease", 
+        "assembleGoogleDebug", 
+        "assembleGoogleRelease", 
+      ]
+      task = options[:task] || UI.select("Which task?", tasks)
+
+      amazon_api_key = options[:amazon_api_key] || UI.input("Amazon API Key?") if task.include?("Amazon")
+      google_api_key = options[:google_api_key] || UI.input("Google API Key?") if task.include?("Google")
+
+      version_code = options[:version_code] || UI.input("Version code?")
+      version_name = options[:version_name] || UI.input("Version name?")
+
+      amazon_pem_path = options[:amazon_pem_path] || UI.input("Amazon .pem path?")
+
+      new_application_id = options[:application_id] || UI.input("New application id? (blank for no)")
+
+      # API keys
+      constants_path = "../examples/MagicWeather/app/src/main/java/com/revenuecat/sample/data/Constants.kt"
+      constants_text = File.read(constants_path)
+
+      constants_text = constants_text.gsub("amzn_api_key", amazon_api_key) if amazon_api_key.to_s.size > 0
+      constants_text = constants_text.gsub("googl_api_key", google_api_key) if google_api_key.to_s.size > 0
+
+      File.write(constants_path, constants_text)
+
+      # Application Id
+      if new_application_id.to_s.size > 0
+        application_id = "com.revenuecat.purchases_sample"
+        sh("find ../#{project_dir}/app -name 'build.gradle.kts' -type f -exec sed -i '' 's/#{application_id}/#{new_application_id}/' {} \\;")
+      end
+
+      # Amazon pem
+      if amazon_pem_path.to_s.size > 0
+        pem_dir = "../examples/MagicWeather/app/src/main/assets"
+        pem_file = "AppstoreAuthenticationKey.pem"
+        FileUtils.mkdir_p(pem_dir)
+        FileUtils.cp(amazon_pem_path, File.join(pem_dir, pem_file))
+      end
+
+      # Build APK
+      gradle(
+        project_dir: project_dir,
+        task: task,
+        properties: {
+          "versionCode" => version_code,
+          "versionName" => version_name,
+        }
+      )
+
+      # View APK info for sanity checking
+      path = lane_context[SharedValues::GRADLE_APK_OUTPUT_PATH]
+      if UI.confirm("Do you want to see APK info from 'aapt dump bading'?")
+        sh("aapt dump badging #{path}")
+      end
+
+      # Final result
+      UI.important("APK at #{path}")
+      if UI.confirm("Open directory of APK?")
+        dir = File.dirname(path)
+        sh("open #{dir}")
+      end
+    ensure
+      sh("git reset --hard")
+      sh("git -C .. clean -fd")
+    end
+  end
+
+  desc <<-DESC
+Builds a Purchase Tester APK and prompts for:
+* Version code
+* Version name
+* Min SDK Version
+* Amazon pem path (optional)
+DESC
+  lane :build_purchase_tester do |options|
+    ensure_git_status_clean
+
+    begin
+      project_dir = "examples/purchase-tester"
+      task = ":examples:purchase-tester:assembleDebug"
+
+      version_code = options[:version_code] || UI.input("Version code?")
+      version_name = options[:version_name] || UI.input("Version name?")
+      min_sdk_version = options[:min_sdk_version] || UI.input("Minimum SDK Version?")
+
+      amazon_pem_path = options[:amazon_pem_path] || UI.input("Amazon .pem path?")
+
+      # Replace version 
+      version_code_old = "purchaseTesterVersionCode=1"
+      version_code_new = "purchaseTesterVersionCode=#{version_code}"
+      sh("find ../ -name 'gradle.properties' -type f -exec sed -i '' 's/#{version_code_old}/#{version_code_new}/' {} \\;")
+
+      version_name_old = "purchaseTesterVersionName=1.0"
+      version_name_new = "purchaseTesterVersionName=#{version_code}"
+      sh("find ../ -name 'gradle.properties' -type f -exec sed -i '' 's/#{version_name_old}/#{version_name_new}/' {} \\;")
+
+      min_sdk_version_old = "purchaseTesterMinSdkVersion=23"
+      min_sdk_version_new = "purchaseTesterMinSdkVersion=#{min_sdk_version}"
+      sh("find ../ -name 'gradle.properties' -type f -exec sed -i '' 's/#{min_sdk_version_old}/#{min_sdk_version_new}/' {} \\;")
+
+      # Amazon pem
+      if amazon_pem_path.to_s.size > 0
+        pem_dir = File.join("../", project_dir, "src/main/assets")
+        pem_file = "AppstoreAuthenticationKey.pem"
+        FileUtils.mkdir_p(pem_dir)
+        FileUtils.cp(amazon_pem_path, File.join(pem_dir, pem_file))
+      end
+
+      # Build APK
+      gradle(
+        task: task
+      )
+
+      # View APK info for sanity checking
+      path = lane_context[SharedValues::GRADLE_APK_OUTPUT_PATH]
+      if UI.confirm("Do you want to see APK info from 'aapt dump bading'?")
+        sh("aapt dump badging #{path}")
+      end
+
+      # Final result
+      UI.important("APK at #{path}")
+      if UI.confirm("Open directory of APK?")
+        dir = File.dirname(path)
+        sh("open #{dir}")
+      end
+    ensure
+      sh("git reset --hard")
+      sh("git -C .. clean -fd")
+    end
+  end
+
+  desc "Updates paywall-preview-resources submodule and creates/updates PR"
+  lane :update_paywall_preview_resources_submodule do |options|
+    branch_name = "pw2-update-paywall-preview-resources-submodule"
+    submodule_dir = "../upstream/paywall-preview-resources"
+
+    # Ensure we're starting from an up-to-date main.
+    sh("git", "fetch", "origin")
+
+    create_or_checkout_branch(branch_name: branch_name)
+
+    Dir.chdir(submodule_dir) do
+      sh("git", "fetch")
+      sh("git", "checkout", "main")
+      sh("git", "pull")
+    end
+
+    commit_push_and_create_pr_if_necessary(
+      repo: internal_repo_name,
+      branch_name: branch_name,
+      commit_message: "[Automated] Updates paywall-preview-resources submodule.",
+      title: "[AUTOMATIC][Paywalls V2] Updates paywall-preview-resources submodule",
+      body: "This is an automatic update of the paywall-preview-resources submodule.",
+      labels: ["pr:other"],
+      team_reviewers: ["coresdk", "monetization"]
+    )
+  end
+
+  desc "Trigger bump"
+  lane :trigger_bump do
+    trigger_action_in_circle_ci(action: 'bump', repo_name: internal_repo_name)
+  end
+
+  desc "Trigger the revenuecat-mobile-android pipeline that opens the purchases-android bump PR"
+  lane :trigger_bump_sdk_in_rc_mobile_app do
+    require 'rest-client'
+
+    version = current_version_number
+    if is_snapshot_version?(version)
+      UI.message("#{version} is a snapshot; not bumping the RevenueCat app")
+      next
+    end
+
+    circle_token = ENV["RC_APP_CIRCLE_CI_TOKEN"]
+    UI.user_error!("Please set the RC_APP_CIRCLE_CI_TOKEN environment variable") unless circle_token
+
+    definition_id = ENV["RC_APP_CIRCLE_CI_PIPELINE_DEFINITION_ID"]
+    UI.user_error!("Please set the RC_APP_CIRCLE_CI_PIPELINE_DEFINITION_ID environment variable") unless definition_id
+
+    project_slug = ENV["RC_APP_CIRCLE_CI_PROJECT_SLUG"]
+    UI.user_error!("Please set the RC_APP_CIRCLE_CI_PROJECT_SLUG environment variable") unless project_slug
+
+    headers = { "Circle-Token": circle_token, "Content-Type": "application/json", "Accept": "application/json" }
+    data = {
+      definition_id: definition_id,
+      config: { branch: "main" },
+      checkout: { branch: "main" },
+      parameters: {
+        bump_sdk: true,
+        sdk_version: version
+      }
+    }
+    url = "https://circleci.com/api/v2/project/#{project_slug}/pipeline/run"
+
+    begin
+      RestClient.post url, data.to_json, headers
+      UI.success "RC App Pipeline triggered successfully"
+    rescue => e
+      UI.error "Failed to trigger RC App Pipeline: #{e.message}"
+      UI.error "Response body: #{e.response.body}" if e.respond_to?(:response) && e.response
+      raise e
+    end
+  end
+
+  desc "Records Paywall template screenshots and pushes them to the repository at target_repository_path"
+  lane :record_and_push_paywall_template_screenshots do |options|
+    UI.user_error!("Please provide the target_repository_path, and make sure it is cloned.") unless options[:target_repository_path]
+
+    this_commit_hash = sh("git", "rev-parse", "HEAD").strip
+
+    target_repository_path = Dir.chdir("..") do
+      File.expand_path(options[:target_repository_path])
+    end
+    target_repository_branch = "update-android-template-screenshots"
+    target_repository_name = nil
+    tmp_dir = ".tmp-paywall-template-screenshots"
+
+    # Update the target repository and create a new branch
+    Dir.chdir(target_repository_path) do
+      UI.user_error!("Target repository (#{target_repository_path}) is not clean.") unless sh("git", "status", "--porcelain").empty?
+      sh("git", "fetch")
+      sh("git", "checkout", "main")
+      sh("git", "pull")
+      run_plugin_action_in_current_directory do
+        create_or_checkout_branch(branch_name: target_repository_branch)
+      end
+      target_repository_name = sh("basename -s .git \"$(git config --get remote.origin.url)\"").strip
+    end
+    UI.user_error!("Failed to determine target repository name") if target_repository_name.nil? || target_repository_name.empty?
+
+    # Prepare the tmp directory
+    sh("rm -rf #{tmp_dir}")
+    sh("mkdir -p #{tmp_dir}")
+
+    begin
+      record_paparazzi_screenshots(gradle_module: ":ui:revenuecatui", tests: "PaywallComponentsTemplatePreviewRecorder", output_dir: tmp_dir)
+      # Loop over all PNG files in the tmp_dir, parse the offering ID from the file names, and move them into the target repository.
+      produced_offering_ids = []
+      sh("find #{tmp_dir} -name '*.png'").split("\n").each do |file_path|
+        if file_path =~ /___([0-9A-Za-z%.-]+)___/
+          offering_id = CGI.unescape($1).force_encoding("UTF-8")
+          produced_offering_ids << offering_id
+          target_dir = "#{target_repository_path}/screenshots/templates/#{offering_id}"
+          sh("mkdir -p \"#{target_dir}\"")
+          sh("mv \"#{file_path}\" \"#{target_dir}/android.png\"")
+        else
+          UI.user_error!("No offering ID found in file: #{File.basename(file_path)}")
+        end
+      end
+
+      remove_stale_android_template_screenshots(
+        target_repository_path: target_repository_path,
+        produced_offering_ids: produced_offering_ids
+      )
+    ensure
+      sh("rm -rf #{tmp_dir}")
+    end
+
+    # Commit, push, and create a PR in the target repository
+    Dir.chdir(target_repository_path) do
+      commit_push_and_create_pr_if_necessary(
+        repo: target_repository_name,
+        branch_name: target_repository_branch,
+        commit_message: "[Automated] Updates Android template screenshots (commit #{this_commit_hash})",
+        title: "[AUTOMATIC] Updates Android template screenshots",
+        body: "This is an automatic update of the Android template screenshots.",
+        team_reviewers: ["coresdk", "monetization", "bab-s"]
+      )
+    end
+  end
+
+  # Removes android.png screenshots (and now-empty directories) for paywalls that were not rendered in this run, Only
+  # touches android.png, so it never deletes screenshots owned by other platforms (e.g. ios.png, mac-*.png).
+  private_lane :remove_stale_android_template_screenshots do |options|
+    target_repository_path = options[:target_repository_path] || UI.user_error!("No target_repository_path provided")
+    produced_offering_ids = options[:produced_offering_ids] || UI.user_error!("No produced_offering_ids provided")
+
+    UI.user_error!("No Android screenshots were produced; refusing to prune stale screenshots.") if produced_offering_ids.empty?
+
+    templates_dir = "#{target_repository_path}/screenshots/templates"
+    Dir.glob("#{templates_dir}/*/android.png").each do |existing|
+      offering_id = File.basename(File.dirname(existing)).force_encoding("UTF-8")
+      next if produced_offering_ids.include?(offering_id)
+      UI.message("Removing stale Android screenshot: #{existing}")
+      File.delete(existing)
+    end
+
+    # Remove any empty directories.
+    Dir.glob("#{templates_dir}/*").each do |dir|
+      next unless File.directory?(dir)
+      Dir.rmdir(dir) if Dir.empty?(dir)
+    end
+  end
+
+  desc "Records Paparazzi screenshots for a given gradle_module"
+  lane :record_paparazzi_screenshots do |options|
+    gradle_module = options[:gradle_module] || UI.user_error!("No gradle_module provided")
+    paparazzi_output_dir = "../" + "#{gradle_module.start_with?(":") ? gradle_module[1..-1] : gradle_module}".gsub(":", "/") + "/src/test/snapshots/images"
+
+    sh("rm -rf #{paparazzi_output_dir}")
+    gradle_args = {
+      task: "#{gradle_module}:recordPaparazziDebug",
+    }
+    if options[:tests]
+      gradle_args[:flags] = options[:tests].split(",").map { |pattern| "--tests=\"#{pattern.strip}\"" }.join(" ")
+    end
+    # This is not yet supported in the Paparazzi version we're using.
+    # gradle_args[:system_properties] = { "paparazzi.snapshot.dir" => options[:output_dir] } if options[:output_dir]
+    gradle(gradle_args)
+
+    # Copy the output to the output_dir
+    if options[:output_dir] && options[:output_dir].length > 0
+      sh("cp -r #{paparazzi_output_dir}/ #{options[:output_dir]}")
+    end
+  end
+
+  desc "Generate baseline profiles using Gradle Managed Devices and create a PR with the updated profiles"
+  lane :generate_baseline_profiles do
+    branch_name = "actions/baseline-profiles"
+    profile_files = [
+      "purchases/src/main/generated/baselineProfiles/baseline-prof.txt",
+      "ui/revenuecatui/src/main/generated/baselineProfiles/baseline-prof.txt",
+    ]
+
+    Dir.chdir("..") do
+      sh("git", "fetch", "origin")
+      sh("git", "checkout", "-B", branch_name, "origin/main")
+    end
+
+    gradle(
+      task: "generateBaselineProfile",
+      flags: [
+        '-Pandroid.testoptions.manageddevices.emulator.gpu="swiftshader_indirect"',
+        "-Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile",
+        "-Pandroid.experimental.testOptions.managedDevices.setupTimeoutMinutes=20",
+        "-Dorg.gradle.workers.max=4",
+      ].join(" ")
+    )
+
+    Dir.chdir("..") do
+      sh("git", "add", *profile_files)
+
+      if sh("git", "status", "--porcelain").strip.empty?
+        UI.message("No baseline profile changes detected. Skipping PR creation.")
+      else
+        sh("git", "commit", "-m", "Update baseline profiles")
+        sh("git", "push", "--force-with-lease", "-u", "origin", branch_name)
+
+        run_plugin_action_in_current_directory do
+          create_pr_if_necessary(
+            github_pr_token: ENV["GITHUB_TOKEN"],
+            repo_name: internal_repo_name,
+            base_branch: "main",
+            head_branch: branch_name,
+            title: "Update baseline profiles",
+            body: "Automated baseline profile regeneration.\n\nGenerated by the `generate_baseline_profiles` Fastlane lane.",
+            labels: ["pr:other"],
+          )
+        end
+      end
+    end
+  end
+
+  private_lane :commit_and_push do |options|
+    branch_name = options[:branch_name] || UI.user_error!("No branch_name provided")
+    commit_message = options[:commit_message] || UI.user_error!("No commit_message provided")
+
+    # Check if there are any changes to commit
+    if sh("git", "status", "--porcelain").empty?
+      UI.message("No changes to commit")
+    else
+      # Commit changes
+      if File.basename(Dir.pwd) == "fastlane"
+        Dir.chdir("..") do
+          sh("git", "add", ".")
+          sh("git", "commit", "-m", commit_message)
+          sh("git", "push", "-u", "origin", branch_name)
+        end
+      else
+        sh("git", "add", ".")
+        sh("git", "commit", "-m", commit_message)
+        sh("git", "push", "-u", "origin", branch_name)
+      end
+    end
+  end
+
+
+  private_lane :commit_push_and_create_pr_if_necessary do |options|
+    branch_name = options[:branch_name] || UI.user_error!("No branch_name provided")
+    commit_message = options[:commit_message] || UI.user_error!("No commit_message provided")
+    title = options[:title] || commit_message
+    body = options[:body] || commit_message
+    repo = options[:repo] || internal_repo_name
+    labels = options[:labels] || []
+    team_reviewers = options[:team_reviewers] || []
+    
+    has_changes = !sh("git", "status", "--porcelain").empty?
+    if has_changes
+      commit_and_push(
+        branch_name: branch_name,
+        commit_message: commit_message
+      )
+
+      run_plugin_action_in_current_directory do
+        create_pr_if_necessary(
+          github_pr_token: ENV["GITHUB_TOKEN"],
+          repo_name: repo,
+          base_branch: "main",
+          head_branch: branch_name,
+          title: title,
+          body: body,
+          labels: labels,
+          team_reviewers: team_reviewers
+        )
+      end
+    else
+      UI.message("No changes detected. Skipping commit, push, and PR creation.")
+    end
+    
+  end
+
+end
+
+def is_snapshot_version?(version_name)
+  version_name.end_with?("-SNAPSHOT")
+end
+
+def current_version_number
+  File.read("../.version").strip
+end
+
+def check_no_git_tag_exists(version_number)
+  if git_tag_exists(tag: version_number, remote: true, remote_name: 'origin')
+    raise "git tag with version #{version_number} already exists!"
+  end
+end

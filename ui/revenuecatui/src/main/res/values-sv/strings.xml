@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OK">OK</string>
+    <string name="loading">Läser in</string>
+    <string name="all_plans">Alla prenumerationer</string>
+    <string name="privacy">Integritet</string>
+    <string name="privacy_policy">Integritetspolicy</string>
+    <string name="restore">Återställ</string>
+    <string name="restore_purchases">Återställa köp</string>
+    <string name="terms">Villkor</string>
+    <string name="terms_and_conditions">Villkor</string>
+    <string name="annual">Årlig</string>
+    <string name="semester">6 månader</string>
+    <string name="quarter">3 månader</string>
+    <string name="bimonthly">2 månader</string>
+    <string name="monthly">En gång i månaden</string>
+    <string name="weekly">Varje vecka</string>
+    <string name="lifetime">Livstid</string>
+    <string name="package_discount">%1$d%% rabatt</string>
+    <string name="continue_cta">Fortsätta</string>
+    <string name="default_offer_details_with_intro_offer">Starta din provperiod på {{ sub_offer_duration }} och sedan {{ total_price_and_per_month }}.</string>
+    <string name="no_browser_cannot_open_link">Ingen webbläsare installerad. Länken kunde inte öppnas.</string>
+    <string name="cannot_open_link">Ogiltig länk. Kunde inte öppnas.</string>
+    <string name="revenuecatui_purchase">Köp</string>
+    <string name="revenuecatui_restore_purchases">@string/restore_purchases</string>
+    <string name="revenuecatui_preview_workflow_load_error">Förhandsvisningens arbetsflöde kunde inte läsas in. Försök igen.</string>
+    <string name="revenuecatui_checkpoint_error_network">Det gick inte att ansluta. Kontrollera din internetanslutning och försök igen.</string>
+    <string name="revenuecatui_checkpoint_error_load">Det här innehållet kunde inte läsas in. Försök igen senare.</string>
+    <string name="revenuecatui_checkpoint_error_store">Det uppstod ett problem med butiken. Försök igen senare.</string>
+    <string name="revenuecatui_checkpoint_error_purchase_not_allowed">Köp är inte tillåtna på den här enheten.</string>
+    <string name="revenuecatui_checkpoint_error_product_unavailable">Den här produkten är inte tillgänglig just nu.</string>
+    <string name="revenuecatui_checkpoint_error_already_purchased">Du äger redan den här produkten.</string>
+    <string name="revenuecatui_checkpoint_error_payment_pending">Din betalning väntar på behandling. Du får åtkomst när den har godkänts.</string>
+    <string name="revenuecatui_checkpoint_error_generic">Något gick fel. Försök igen.</string>
+    <string name="revenuecatui_checkpoint_error_sync">Dina köp kunde inte verifieras. Försök igen senare.</string>
+</resources>
